@@ -3,7 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Главная</title>
+<title>Сайты, Telegram-боты и Mini Apps на заказ | Custom Web &amp; Telegram Development</title>
+<meta name="description" content="Разработка сайтов на заказ под ключ, доработка и правки сайтов, Telegram Mini Apps, Telegram-боты и презентации под ключ. Custom website development, Telegram bots, Telegram Mini Apps and turnkey presentations.">
+<meta name="keywords" content="разработка сайтов на заказ, создание сайта под ключ, доработка сайта, правки существующего сайта, разработка Telegram Mini Apps, телеграм мини-приложения, создание Telegram-ботов, телеграм бот на заказ, презентации под ключ, custom website development, turnkey website, website fixes and improvements, Telegram Mini App development, Telegram bot development, turnkey presentation design">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="author" content="DPG">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Сайты, Telegram-боты и Mini Apps на заказ | Custom Web &amp; Telegram Development">
+<meta property="og:description" content="Сайты под ключ, правки сайтов, Telegram Mini Apps, боты и презентации. Custom websites, Telegram Mini Apps, bots and presentations.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "DPG",
+  "description": "Разработка сайтов на заказ, доработка сайтов, Telegram Mini Apps, Telegram-боты, презентации под ключ. Custom website development, Telegram Mini Apps, Telegram bots, turnkey presentations.",
+  "serviceType": [
+    "Разработка сайтов на заказ", "Создание сайта под ключ", "Доработка и правки существующих сайтов",
+    "Разработка Telegram Mini Apps", "Создание Telegram-ботов", "Подготовка презентаций под ключ",
+    "Custom website development", "Turnkey website development", "Website fixes and improvements",
+    "Telegram Mini App development", "Telegram bot development", "Turnkey presentation design"
+  ],
+  "availableLanguage": ["ru", "en"],
+  "email": "gatslox@gmail.com",
+  "sameAs": ["https://t.me/DPGsupport"],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Услуги / Services",
+    "itemListElement": [
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Разработка сайтов на заказ (под ключ)", "alternateName": "Custom website development (turnkey)"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Доработка и правки существующих сайтов", "alternateName": "Fixes and improvements for existing websites"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Разработка Telegram Mini Apps", "alternateName": "Telegram Mini App development"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Создание Telegram-ботов", "alternateName": "Telegram bot development"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Подготовка презентаций под ключ", "alternateName": "Turnkey presentation design"}}
+    ]
+  }
+}
+</script>
 <meta name="claude:search" content="Минималистичная чёрная главная страница: глаз висит в центре бесконечной пустоты и следит за курсором мыши.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +53,11 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; }
+  /* текст для поисковиков и скринридеров: не виден на экране, но есть в разметке */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
   html, body { height: 100%; }
   body {
     margin: 0;
@@ -193,10 +236,12 @@
     --maxar: 1.5;                                 /* самый широкий кадр (ширина / высота): он обязан влезать в окно целиком */
     --h: clamp(160px, 43vh, 380px);               /* высота ленты зависит от высоты окна; ширина кадра берётся из пропорций скриншота */
     --sp: 16px;                                   /* зазор между кадрами */
-    padding-top: 130px;
-    padding-bottom: 32px;
-    display: flex;
-    flex-direction: column;
+    --top: 150px;                                 /* отступ проекта от верхней границы (под меню) */
+    --k: 1;
+    padding: 0 32px;                              /* вертикальные отступы теперь внутри каждого проекта */
+    /* листание по проектам: каждый проект занимает ровно один экран и «примагничивается» к верху */
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: contain;
     /* фон прозрачный: видна та же чёрная пустота с красноватым свечением и туманом, что и на главной */
     background: transparent;
     font-family: var(--sans);
@@ -207,10 +252,21 @@
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 130px);
     mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 130px);
   }
-  /* margin: auto центрирует блок по высоте и не мешает прокрутке, если он не влез */
-  #p-projects .page-in { width: 100%; max-width: 54rem; margin: auto; }
+  #p-projects .page-in { width: 100%; max-width: 54rem; margin: 0 auto; }
   #p-projects .project[hidden] { display: none; }
-  #p-projects .project + .project { margin-top: 4rem; padding-top: 4rem; border-top: 1px solid var(--pj-rule); }
+  /* один проект = один экран: следующий проект не виден, пока не пролистаешь */
+  #p-projects .project {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--top) 0 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* второй проект: картинки крупнее на 20% */
+  #p-projects .project.is-large { --k: 1.2; --maxar: 1.34; }
 
   #p-projects .project-title,
   #p-projects .project-text {
@@ -267,7 +323,7 @@
   #p-projects .viewport {
     position: relative;
     overflow: hidden;
-    height: min(var(--h), calc(100cqw / var(--maxar)));
+    height: min(calc(var(--h) * var(--k)), calc(100cqw / var(--maxar)));
     contain: layout paint;
     cursor: grab;
     touch-action: pan-y;
@@ -391,11 +447,11 @@
 
   /* на широком мониторе меню стоит сбоку от блока, поэтому большой отступ сверху не нужен */
   @media (min-width: 1200px) {
-    #p-projects { padding-top: 32px; -webkit-mask-image: none; mask-image: none; }
+    #p-projects { --top: 90px; -webkit-mask-image: none; mask-image: none; }
   }
 
   @media (max-width: 600px) {
-    #p-projects { --arrow: 2.5rem; --side: 0px; --sp: 12px; --h: clamp(160px, min(58vw, 40vh), 300px); padding-top: 140px; }
+    #p-projects { --arrow: 2.5rem; --side: 0px; --sp: 12px; --h: clamp(160px, min(58vw, 40vh), 300px); --top: 170px; padding: 0 22px; }
     #p-projects .viewport { -webkit-mask-image: none; mask-image: none; }  /* на узком экране активный кадр занимает почти всю ширину: края не гасим */
     #p-projects .gallery { grid-template-columns: 1fr 1fr; row-gap: 1.1rem; }
     #p-projects .stage { grid-column: 1 / -1; grid-row: 1; }
@@ -410,6 +466,30 @@
 </style>
 </head>
 <body>
+
+<!-- Текст для поисковых систем (RU + EN): виден скринридерам, на экране скрыт -->
+<header class="sr-only">
+  <h1>Разработка сайтов, Telegram-ботов и Mini Apps на заказ</h1>
+  <p>Портфолио разработчика. Услуги:</p>
+  <ul>
+    <li>Разработка сайтов на заказ, создание сайта под ключ</li>
+    <li>Доработка и правки существующих сайтов</li>
+    <li>Разработка Telegram Mini Apps (приложения внутри Telegram)</li>
+    <li>Создание Telegram-ботов на заказ</li>
+    <li>Подготовка презентаций под ключ</li>
+  </ul>
+  <div lang="en">
+    <h2>Custom website, Telegram Mini App and Telegram bot development</h2>
+    <p>Developer portfolio. Services:</p>
+    <ul>
+      <li>Custom website development, turnkey website creation</li>
+      <li>Fixes and improvements for existing websites</li>
+      <li>Telegram Mini Apps development (apps inside Telegram)</li>
+      <li>Telegram bot development</li>
+      <li>Turnkey presentation design</li>
+    </ul>
+  </div>
+</header>
 
 <!-- ========== НАЧАЛО: это копируешь на свой сайт ========== -->
 
@@ -854,18 +934,18 @@
     </article>
 
     <!-- Проект 2 скрыт. Чтобы показать: удалите атрибут hidden у <article>. Пропорции кадра задаёт style="--ar:ширина / высота" у каждого .slide -->
-    <article class="project" hidden>
-      <h2 class="project-title">Название второго проекта</h2>
-      <div class="gallery" aria-roledescription="карусель" aria-label="Скриншоты: Название второго проекта">
+    <article class="project is-large">
+      <h2 class="project-title">Генератор QR кодов</h2>
+      <div class="gallery" aria-roledescription="карусель" aria-label="Скриншоты: Генератор QR кодов">
         <button class="arrow prev" type="button" aria-label="Предыдущий скриншот">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
         </button>
         <div class="stage">
           <div class="viewport">
             <div class="track">
-              <div class="slide"><img src="image/project-2-1.jpg" alt="Скриншот 1" draggable="false"></div>
-              <div class="slide"><img src="image/project-2-2.jpg" alt="Скриншот 2" draggable="false"></div>
-              <div class="slide"><img src="image/project-2-3.jpg" alt="Скриншот 3" draggable="false"></div>
+              <div class="slide"><img src="image/QR card 1 cover.png" alt="Скриншот 1" draggable="false"></div>
+              <div class="slide"><img src="image/QR card 2 how it works.png" alt="Скриншот 2" draggable="false"></div>
+              <div class="slide"><img src="image/QR card 3 privacy.png" alt="Скриншот 3" draggable="false"></div>
             </div>
           </div>
           <div class="strip"></div>
@@ -874,9 +954,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         </button>
       </div>
-      <p class="project-text">Коротко о задаче, которую решали, и о том, что получилось в итоге.</p>
+      <p class="project-text">Telegram-бот, который превращает любой текст или ссылку в QR-код за секунды. Работает в личных чатах и в группах по команде /qr. Тексты не сохраняются: каждый запрос обрабатывается в памяти</p>
       <!-- ссылка на проект 2: замените адрес в href -->
-      <div class="project-actions"><a class="project-link" href="https://example.com/project-2" target="_blank" rel="noopener">Посмотреть</a></div>
+      <div class="project-actions"><a class="project-link" href="https://t.me/qrcodegenerbot" target="_blank" rel="noopener">Посмотреть</a></div>
     </article>
 
     <!-- Проект 3 скрыт. Чтобы показать: удалите атрибут hidden у <article> -->
