@@ -464,9 +464,16 @@
   @media (prefers-reduced-motion: reduce) { .screen { transition-duration: 0.01s; } }
   #p-projects .services { padding-left: 1.2em; }
   #p-projects .project-actions .project-link { margin: 0 .4rem .5rem 0; }
+  /* невысокое окно: лента скриншотов сжимается, чтобы текст и кнопки влезали в экран */
+  @media (min-width: 601px) {
+    #p-projects { --h: clamp(130px, min(43vh, calc(100vh - 390px)), 380px); }
+    #p-projects .project { padding-bottom: 20px; }
+  }
+  /* отдельная страница: обычная плавная прокрутка без «примагничивания», текст гаснет до меню */
+  body.sub #p-projects { --top: 150px; scroll-snap-type: none; -webkit-mask-image: linear-gradient(to bottom, transparent 112px, #000 148px); mask-image: linear-gradient(to bottom, transparent 112px, #000 148px); }
 </style>
 </head>
-<body class="has-page">
+<body class="has-page sub">
 <nav class="edges" aria-label="Навигация">
   <a class="edge l1" href="/">Serious Company</a>
   <a class="edge l2" href="/#contacts">Контакты</a>
@@ -571,6 +578,7 @@
     var dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY);
     if (!dir || e.ctrlKey || Math.abs(e.deltaX) > size) return;    // масштаб и листание вбок не трогаем
     var list = Array.from(page.querySelectorAll(".project:not([hidden])"));
+    if (list.length < 2) return;   // один проект: прокрутка браузера
     var top = page.scrollTop, h = page.clientHeight, i = 0;
     while (i < list.length - 1 && list[i + 1].offsetTop <= top + h / 2) i++;
     // проект выше окна: сначала он прокручивается обычным образом
@@ -592,6 +600,7 @@
     var dir = { PageDown: 1, ArrowDown: 1, PageUp: -1, ArrowUp: -1 }[e.key];
     if (!dir || !isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
     var list = Array.from(page.querySelectorAll(".project:not([hidden])"));
+    if (list.length < 2) return;   // один проект: прокрутка браузера
     var top = page.scrollTop, h = page.clientHeight, i = 0;
     while (i < list.length - 1 && list[i + 1].offsetTop <= top + h / 2) i++;
     var from = list[i].offsetTop, to = from + list[i].offsetHeight - h;
