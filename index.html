@@ -45,7 +45,8 @@
 <meta name="claude:search" content="Минималистичная чёрная главная страница: глаз висит в центре бесконечной пустоты и следит за курсором мыши.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
   :root {
     box-sizing: border-box;
@@ -59,25 +60,7 @@
     overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
   }
   html, body { height: 100%; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: #000;
-    position: relative;
-  }
-  /* едва заметное красноватое свечение в глубине пустоты */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle at 50% 50%, #000 0%, #000 30%, rgba(12, 6, 6, 0.85) 100%);
-    pointer-events: none;
-  }
+  body { margin: 0; overflow: hidden; background: #000; }
   .eye3d { position: relative; z-index: 1; transition: opacity 0.5s ease, visibility 0s linear 0s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
   /* на странице «Контакты» глаз ближе на 20% (1.2 = +20%) */
   body.on-contacts .eye3d { transform: scale(1.5); }
@@ -113,6 +96,7 @@
   .fog i:nth-child(3) { left: 5vmax; bottom: -40vmax; --dx: 30vmax; --dy: -25vmax; animation-duration: 52s; }
   .fog i:nth-child(4) { right: 10vmax; bottom: -30vmax; --dx: -25vmax; --dy: -30vmax; animation-duration: 64s; }
   @keyframes drift { to { transform: translate3d(var(--dx), var(--dy), 0); } }
+  body.on-tree .fog i { animation-play-state: paused; }  /* первый экран уехал: туман не двигаем */
   @media (prefers-reduced-motion: reduce) { .fog i { animation: none; } }
 
   /* ===== меню ===== */
@@ -152,22 +136,15 @@
     opacity: 0; visibility: hidden;
     transition: opacity 0.5s ease, visibility 0s linear 0.5s;
   }
+  .page { scrollbar-width: none; }
+  .page::-webkit-scrollbar { display: none; }
   .page.open { opacity: 1; visibility: visible; transition: opacity 0.5s ease; }
+  /* экран с глазом: «Проекты» просто плавно гаснут, visibility выключается после затухания */
+  #p-projects { transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+  #p-projects.open { transition: opacity 0.5s ease; }
   .page-in { max-width: 720px; margin: 0 auto; }
-  .page h1 {
-    margin: 0 0 28px; font-weight: 500; font-size: 14px;
-    letter-spacing: 0.34em; text-transform: uppercase; color: #8a6a64;
-  }
-  .page p { margin: 0 0 1em; }
   .page a { color: #d8b2a9; text-decoration: none; border-bottom: 1px solid rgba(216, 178, 169, 0.25); transition: border-color 0.3s, color 0.3s; }
   .page a:hover, .page a:focus-visible { color: #f0d2c9; border-color: rgba(240, 210, 201, 0.7); outline: none; }
-
-  .card { padding: 22px 0; border-top: 1px solid rgba(184, 154, 147, 0.14); }
-  .card:last-child { border-bottom: 1px solid rgba(184, 154, 147, 0.14); }
-  .card h2 { margin: 0 0 6px; font-weight: 500; font-size: 20px; color: #d8b2a9; }
-  .card p { margin: 0 0 10px; font-size: 16px; }
-  .card .stack { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #7d5f59; }
-  .card .links { margin-top: 10px; font-size: 14px; display: flex; gap: 20px; }
 
   /* ===== контакты ===== */
   #p-contacts {
@@ -463,6 +440,57 @@
     #p-projects .slide img,
     #p-projects .arrow, #p-projects .arrow svg, #p-projects .seg::after { transition: none; }
   }
+
+  /* ===== два экрана: глаз и ива ===== */
+  .screen { position: fixed; inset: 0; transition: transform 1.25s cubic-bezier(0.77, 0, 0.18, 1); }
+  #home { z-index: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
+  #home::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, #000 0%, #000 30%, rgba(12, 6, 6, 0.85) 100%); }
+  #scene { z-index: 1; transform: translateX(100%); overflow: hidden; background: #04060b; }
+  body.on-tree #home { transform: translateX(-100%); }
+  body.on-tree #scene { transform: none; }
+  /* мягкая тень на стыке: чёрный первого экрана перетекает в ночное небо без линии */
+  #scene::after { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 55%;
+    background: linear-gradient(to right, #000, rgba(0,0,0,.6) 35%, rgba(0,0,0,0));
+    pointer-events: none; transition: opacity 1.4s ease 0.5s; }
+  body.on-tree #scene::after { opacity: 0; }
+  /* камера: небо, корни и дерево опускаются вместе */
+  #cam { position: absolute; inset: 0; transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1); will-change: transform; }
+  body.deep #cam { transform: translate3d(0, -100%, 0); }
+  #dark { position: absolute; left: 0; top: 100%; width: 100%; height: 100%; background: linear-gradient(#04060a, #000 75%); }
+  #cam canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #c { touch-action: none; }
+  .note { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 14px sans-serif; color: #8a93a8; }
+
+  /* ===== еле заметные стрелки ===== */
+  .go { position: fixed; z-index: 5; top: 50%; width: 44px; height: 72px; margin-top: -36px; padding: 0;
+    display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: #d8c8c4;
+    opacity: 0.22; transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0s; -webkit-tap-highlight-color: transparent; }
+  .go svg { width: 16px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .go:hover, .go:focus-visible { opacity: 0.85; outline: none; }
+  #go-next { right: 8px; }
+  #go-next:hover { transform: translateX(3px); }
+  #go-back { left: 6px; }
+  #go-back:hover { transform: translateX(-3px); }
+  body.on-tree #go-next, body:not(.on-tree) #go-back, body.has-page .go {
+    opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+  body.on-tree .edge { color: #b4bccb; text-shadow: 0 0 14px rgba(150, 176, 224, 0.35); }
+  body.on-tree .edge:hover, body.on-tree .edge:focus-visible, body.on-tree .edge[aria-current="page"] {
+    color: #e8eae4; text-shadow: 0 0 6px rgba(232, 234, 228, 0.55), 0 0 18px rgba(150, 176, 224, 0.8); }
+  body.on-tree #cursor-light { display: none; }
+  body.on-tree #p-contacts { --contact-hover: #e8eae4; background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0) 32%); }
+  body.no-anim * , body.no-anim *::after { transition: none !important; }
+
+  /* под деревом проекты появляются только после полёта камеры */
+  /* экран с деревом: панель связана с камерой. Длительность и кривая те же, что у #cam,
+     поэтому при закрытии камера поднимается к дереву и уносит проекты вниз за край */
+  body.on-tree #p-projects {
+    transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.6s ease 1s, visibility 0s linear 1.7s;
+  }
+  body.on-tree #p-projects:not(.open) { transform: translate3d(0, 100%, 0); }
+  body.on-tree #p-projects.open { transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.9s ease 0.6s; }
+  /* полёт камеры и листание проектов намеренно идут и при «уменьшении движения» (решение владельца сайта) */
+  @media (prefers-reduced-motion: reduce) { .screen { transition-duration: 0.01s; } }
 </style>
 </head>
 <body>
@@ -493,10 +521,13 @@
 
 <!-- ========== НАЧАЛО: это копируешь на свой сайт ========== -->
 
+<div class="screen" id="home">
 <!-- width - размер глаза, data-iris - цвет радужки -->
 <canvas class="eye3d" data-iris="#b3121b"
         style="width:600px; max-width:95vw; aspect-ratio:1; display:block"
         role="img" aria-label="Глаз, который следит за курсором"></canvas>
+<div class="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div>
 
 <script>
 (function () {
@@ -727,13 +758,12 @@
     var rect = canvas.getBoundingClientRect();
     function measure() { rect = canvas.getBoundingClientRect(); }
     window.addEventListener('resize', measure, { passive: true });
-    window.addEventListener('scroll', measure, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(measure).observe(canvas);
     canvas.addEventListener('transitionend', measure);
 
     // адаптивное разрешение: если кадры тормозят, рисуем чуть грубее
     var scale = 1, slowTime = 0, fastTime = 0;
-    var maxDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var maxDpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
     function onPointer(e) {
       var now = performance.now();
@@ -767,7 +797,7 @@
     function wake() {
       if (!running && visible && !paused()) { running = true; prev = performance.now(); requestAnimationFrame(frame); }
     }
-    window.addEventListener('eyewake', wake);
+    window.addEventListener('eyewake', function () { measure(); wake(); });
 
     var skip = false;
     function frame(now) {
@@ -855,8 +885,17 @@
 <!-- ========== КОНЕЦ ========== -->
 
 
-<div class="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<!-- второй экран: ива, рыцарь и корни -->
+<div class="screen" id="scene">
+  <div id="cam">
+    <canvas id="sky"></canvas>
+    <canvas id="c"></canvas>
+    <div id="dark" aria-hidden="true"></div>
+  </div>
+</div>
 
+<button class="go" id="go-next" type="button" aria-label="Дальше, к иве"><svg viewBox="0 0 16 32" aria-hidden="true"><path d="M4 4l9 12-9 12"/></svg></button>
+<button class="go" id="go-back" type="button" aria-label="Назад, к глазу"><svg viewBox="0 0 16 32" aria-hidden="true"><path d="M12 4L3 16l9 12"/></svg></button>
 
 <!-- меню в левом верхнем углу: кнопки друг под другом, размер задаёт класс l1/l2 -->
 <nav class="edges" aria-label="Навигация">
@@ -876,13 +915,13 @@
   // Сглаживает CSS-transition, отдельного цикла анимации нет.
   function frame() {
     queued = false;
-    light.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
     var lit = edges.map(function (el) {                 // сначала все чтения, потом записи
       var r = el.getBoundingClientRect();
       var d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
       var t = Math.max(0, 1 - d / RADIUS);
       return t * t * (3 - 2 * t);
     });
+    light.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
     edges.forEach(function (el, i) { el.style.setProperty('--lit', lit[i].toFixed(3)); });
   }
   function off() {
@@ -913,13 +952,13 @@
         <div class="stage">
           <div class="viewport">
             <div class="track">
-              <div class="slide" style="--ar:1264 / 848"><img src="image/шапка.jpg" alt="DP Gift Auction App: обложка запуска приложения" draggable="false"></div>
-              <div class="slide" style="--ar:613 / 783"><img src="image/аук.png" alt="Аукцион: активные лоты" draggable="false"></div>
-              <div class="slide" style="--ar:600 / 792"><img src="image/аук2.png" alt="Аукцион: завершённый лот с итогами" draggable="false"></div>
-              <div class="slide" style="--ar:600 / 789"><img src="image/рулетка.png" alt="Казино: слот-машина с призом за 777" draggable="false"></div>
-              <div class="slide" style="--ar:606 / 790"><img src="image/рулетка%20(2).png" alt="Рулетка с подарками и бесплатные спины" draggable="false"></div>
-              <div class="slide" style="--ar:598 / 795"><img src="image/кубик.png" alt="Кости: выбор чисел и ставка" draggable="false"></div>
-              <div class="slide" style="--ar:601 / 787"><img src="image/лидерборд.png" alt="Лидерборд по потраченному в приложении" draggable="false"></div>
+              <div class="slide" style="--ar:1264 / 848"><img src="image/шапка.jpg" alt="DP Gift Auction App: обложка запуска приложения" draggable="false" fetchpriority="low"></div>
+              <div class="slide" style="--ar:613 / 783"><img src="image/аук.png" alt="Аукцион: активные лоты" draggable="false" fetchpriority="low"></div>
+              <div class="slide" style="--ar:600 / 792"><img src="image/аук2.png" alt="Аукцион: завершённый лот с итогами" draggable="false" fetchpriority="low"></div>
+              <div class="slide" style="--ar:600 / 789"><img src="image/рулетка.png" alt="Казино: слот-машина с призом за 777" draggable="false" fetchpriority="low"></div>
+              <div class="slide" style="--ar:606 / 790"><img src="image/рулетка%20(2).png" alt="Рулетка с подарками и бесплатные спины" draggable="false" fetchpriority="low"></div>
+              <div class="slide" style="--ar:598 / 795"><img src="image/кубик.png" alt="Кости: выбор чисел и ставка" draggable="false" fetchpriority="low"></div>
+              <div class="slide" style="--ar:601 / 787"><img src="image/лидерборд.png" alt="Лидерборд по потраченному в приложении" draggable="false" fetchpriority="low"></div>
             </div>
           </div>
           <div class="strip"></div>
@@ -938,14 +977,14 @@
       <h2 class="project-title">Генератор QR кодов</h2>
       <div class="gallery" aria-roledescription="карусель" aria-label="Скриншоты: Генератор QR кодов">
         <button class="arrow prev" type="button" aria-label="Предыдущий скриншот">
-          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
         </button>
         <div class="stage">
           <div class="viewport">
             <div class="track">
-              <div class="slide"><img src="image/QR card 1 cover.png" alt="Скриншот 1" draggable="false"></div>
-              <div class="slide"><img src="image/QR card 2 how it works.png" alt="Скриншот 2" draggable="false"></div>
-              <div class="slide"><img src="image/QR card 3 privacy.png" alt="Скриншот 3" draggable="false"></div>
+              <div class="slide"><img src="image/QR card 1 cover.png" alt="Скриншот 1" draggable="false" fetchpriority="low"></div>
+              <div class="slide"><img src="image/QR card 2 how it works.png" alt="Скриншот 2" draggable="false" fetchpriority="low"></div>
+              <div class="slide"><img src="image/QR card 3 privacy.png" alt="Скриншот 3" draggable="false" fetchpriority="low"></div>
             </div>
           </div>
           <div class="strip"></div>
@@ -969,9 +1008,9 @@
         <div class="stage">
           <div class="viewport">
             <div class="track">
-              <div class="slide"><img src="image/project-3-1.jpg" alt="Скриншот 1" draggable="false"></div>
-              <div class="slide"><img src="image/project-3-2.jpg" alt="Скриншот 2" draggable="false"></div>
-              <div class="slide"><img src="image/project-3-3.jpg" alt="Скриншот 3" draggable="false"></div>
+              <div class="slide"><img src="image/project-3-1.jpg" alt="Скриншот 1" draggable="false" loading="lazy"></div>
+              <div class="slide"><img src="image/project-3-2.jpg" alt="Скриншот 2" draggable="false" loading="lazy"></div>
+              <div class="slide"><img src="image/project-3-3.jpg" alt="Скриншот 3" draggable="false" loading="lazy"></div>
             </div>
           </div>
           <div class="strip"></div>
@@ -1065,6 +1104,56 @@
   var BLUR = 1.5;  // размытие боковых кадров в пикселях (0 = выключить)
   var SPEED = 5.5; // скорость пролистывания: больше = быстрее, меньше = плавнее
   function isOpen() { return page.classList.contains("open"); }
+
+  // колесо и тачпад: одно движение листает на соседний проект и ставит его ровно по экрану
+  var lastWheel = 0, lastStep = 0, lastSize = 0, gliding = false;
+  // своя анимация: мягкий разгон и торможение; «примагничивание» на это время выключено, иначе оно дёргает
+  function glide(to) {
+    var from = page.scrollTop, t0 = null;
+    gliding = true;
+    page.style.scrollSnapType = "none";
+    requestAnimationFrame(function step(now) {
+      // панель закрыли на середине: прокрутку бросаем, чтобы она не перебила повторное открытие
+      if (!isOpen()) { page.style.scrollSnapType = ""; gliding = false; return; }
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / 900);
+      page.scrollTop = from + (to - from) * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
+      if (t < 1) requestAnimationFrame(step);
+      else { page.style.scrollSnapType = ""; gliding = false; }
+    });
+  }
+  page.addEventListener("wheel", function (e) {
+    var dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY);
+    if (!dir || e.ctrlKey || Math.abs(e.deltaX) > size) return;    // масштаб и листание вбок не трогаем
+    var list = Array.from(page.querySelectorAll(".project:not([hidden])"));
+    var top = page.scrollTop, h = page.clientHeight, i = 0;
+    while (i < list.length - 1 && list[i + 1].offsetTop <= top + h / 2) i++;
+    // проект выше окна: сначала он прокручивается обычным образом
+    var from = list[i].offsetTop, to = from + list[i].offsetHeight - h;
+    if (dir > 0 ? to - top > 48 : top - from > 48) return;
+    e.preventDefault();
+    if (gliding) { lastWheel = e.timeStamp; lastSize = size; return; }
+    var now = e.timeStamp;
+    var fresh = now - lastWheel > 200 || (now - lastStep > 900 && size >= 50 && size >= lastSize);  // инерция тачпада не считается
+    lastWheel = now; lastSize = size;
+    var next = list[i + dir];
+    if (!fresh || !next) return;
+    lastStep = now;
+    glide(next.offsetTop);
+  }, { passive: false });
+
+  // клавиши листают той же плавной прокруткой, что и колесо
+  window.addEventListener("keydown", function (e) {
+    var dir = { PageDown: 1, ArrowDown: 1, PageUp: -1, ArrowUp: -1 }[e.key];
+    if (!dir || !isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+    var list = Array.from(page.querySelectorAll(".project:not([hidden])"));
+    var top = page.scrollTop, h = page.clientHeight, i = 0;
+    while (i < list.length - 1 && list[i + 1].offsetTop <= top + h / 2) i++;
+    var from = list[i].offsetTop, to = from + list[i].offsetHeight - h;
+    if (dir > 0 ? to - top > 48 : top - from > 48) return;   // высокий проект: обычная прокрутка
+    e.preventDefault();
+    if (!gliding && list[i + dir]) glide(list[i + dir].offsetTop);
+  });
 
   page.querySelectorAll(".gallery").forEach(function (gallery) {
     var track = gallery.querySelector(".track");
@@ -1278,39 +1367,1461 @@
 
 <script>
 (function () {
-  // роутер по #хешу: #projects, #contacts; пустой хеш = главная с глазом
+  // роутер: пусто = глаз, #tree = ива, #projects = корни, #contacts = контакты под ивой
   var pages = [].slice.call(document.querySelectorAll('.page'));
   var links = [].slice.call(document.querySelectorAll('.edge'));
+  var body = document.body, wakeTimer;
   function route() {
-    var h = location.hash.slice(1), any = false;
+    var raw = location.hash.slice(1), tree = raw === 'tree' || raw.indexOf('tree-') === 0;
+    var h = tree ? raw.slice(5) : raw, any = false;
     pages.forEach(function (p) {
       var on = p.dataset.page === h;
       p.classList.toggle('open', on);
       p.setAttribute('aria-hidden', on ? 'false' : 'true');
+      p.inert = !on;
       if (on) { any = true; p.scrollTop = 0; }
     });
     links.forEach(function (a) {
-      if (a.getAttribute('href') === '#' + h && any) a.setAttribute('aria-current', 'page');
+      if (a.getAttribute('href') === '#' + h) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    document.body.classList.toggle('has-page', any);
-    var noEye = any && h === 'projects';
-    document.body.classList.toggle('no-eye', noEye);
-    document.body.classList.toggle('on-contacts', any && h === 'contacts');
-    if (!noEye) window.dispatchEvent(new Event('eyewake'));  // вернулись на главную: запустить глаз снова
+    body.classList.toggle('on-tree', tree);
+    body.classList.toggle('has-page', any);
+    body.classList.toggle('deep', tree && h === 'projects');
+    body.classList.toggle('no-eye', !tree && h === 'projects');
+    body.classList.toggle('on-contacts', !tree && h === 'contacts');
+    if (!tree) window.dispatchEvent(new Event('eyewake'));
+    document.getElementById('home').inert = tree;
+    clearTimeout(wakeTimer);
+    var deep = tree && h === 'projects';
+    if (tree) wakeScene();
+    // после свайпа: остановить скрытую иву или заново измерить глаз
+    wakeTimer = setTimeout(function () {
+      window.sceneActive = tree && !deep;            // под проектами дерево за кадром
+      if (!tree) window.dispatchEvent(new Event('eyewake'));
+    }, deep ? 1800 : 1300);                          // 1.8 с: после конца полёта камеры (1.7 с)
   }
-  function home() { history.pushState(null, '', location.pathname + location.search); route(); }
+  function wakeScene() { window.sceneActive = true; window.dispatchEvent(new Event('scenewake')); }
+  function to(h) {
+    if (location.hash.slice(1) === h) return;
+    history.pushState(null, '', h ? '#' + h : location.pathname + location.search);
+    route();
+  }
   window.addEventListener('hashchange', route);
   window.addEventListener('popstate', route);
-  // повторный клик по активной кнопке возвращает на главную
+  document.getElementById('go-next').addEventListener('click', function () { to('tree'); });
+  document.getElementById('go-back').addEventListener('click', function () { to(''); });
+  // одни и те же кнопки на обоих экранах; повторный клик закрывает раздел
   links.forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (a.getAttribute('aria-current') === 'page') { e.preventDefault(); home(); }
+      e.preventDefault();
+      var tree = body.classList.contains('on-tree');
+      if (a.getAttribute('aria-current') === 'page') to(tree ? 'tree' : '');
+      else to((tree ? 'tree-' : '') + a.getAttribute('href').slice(1));
     });
   });
-  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && location.hash) home(); });
+  // клик по пустому месту закрывает «Проекты». Нажатие тоже должно начаться на пустом месте,
+  // иначе выделение текста или перетаскивание закрывали бы панель
+  var projects = document.getElementById('p-projects'), downOnEmpty = false;
+  function isEmpty(el) { return el === projects || el.classList.contains('page-in') || el.classList.contains('project'); }
+  projects.addEventListener('pointerdown', function (e) {
+    // пока панель ещё не проявилась (полёт камеры), клик не считается
+    downOnEmpty = e.button === 0 && isEmpty(e.target) && getComputedStyle(projects).opacity > 0.5;
+  });
+  projects.addEventListener('click', function (e) {
+    if (downOnEmpty && isEmpty(e.target)) to(body.classList.contains('on-tree') ? 'tree' : '');
+    downOnEmpty = false;
+  });
+  window.addEventListener('keydown', function (e) {
+    var h = location.hash.slice(1);
+    if (e.key === 'Escape' && h) to(h.indexOf('tree-') === 0 ? 'tree' : '');
+    else if (e.key === 'ArrowRight' && !h) to('tree');
+    else if (e.key === 'ArrowLeft' && h === 'tree') to('');
+  });
+  // свайп пальцем: влево на глазе, вправо от левого края под ивой
+  var start = null;
+  window.addEventListener('touchstart', function (e) { var t = e.touches[0]; start = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (!start) return;
+    var t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y, h = location.hash.slice(1);
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (!h && dx < 0) to('tree');
+      else if (h === 'tree' && dx > 0 && start.x < 48) to('');
+    }
+    start = null;
+  }, { passive: true });
+  body.classList.add('no-anim');
   route();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('no-anim'); }); });
 })();
+</script>
+
+<!-- ========== СЦЕНА С ИВОЙ ========== -->
+<script>
+/* =====================================================================
+   КАРТА КОДА (ищите по названиям разделов)
+   1. НАСТРОЙКИ ............... всё, что обычно хочется поменять
+   2. ПОМОЩНИКИ ............... случайные числа, шум, линия земли
+   3. СТВОЛ И ВЕТВИ ........... форма дерева и рисунок коры
+   4. ЛИСТВА .................. свисающие ветки и листья
+   5. ВЕТЕР ................... покачивание
+   6. ГРАФИКА (WebGL) ......... ночное освещение, свет курсора, кора
+   7. МЫШЬ И ПРУЖИНЫ .......... реакция веток на касание
+   8. ТРАВА ................... травинки
+   9. НЕБО .................... звёзды, луна, свечение
+   10. КАМЕРА И КАДРЫ ......... масштаб, положение, анимация
+   ===================================================================== */
+async function startScene() {
+// пауза между этапами сборки: браузер успевает нарисовать кадр и ответить на клик
+const breathe = () => new Promise(r => setTimeout(r, 0));
+/* ================= 1. НАСТРОЙКИ ================= */
+const SET = {
+  zoom: 1.17,          // 1 - дерево целиком помещается на любом экране; больше - ближе (края могут обрезаться)
+  cameraLow: 72,      // высота камеры: больше - камера ниже, земля и дерево поднимаются в кадре
+  treeX: 0.63,        // где стоит дерево по ширине экрана (0 - слева, 1 - справа)
+  moonX: 0.25,        // луна по ширине (горизонтальный экран)
+  moonY: 0.31,        // луна по высоте: больше - ниже (горизонтальный экран)
+  moonXPhone: 0.3,    // то же для вертикального экрана телефона
+  moonYPhone: 0.62,   // доля свободного неба над деревом
+  phoneSharpness: 1.5, // чёткость дерева на телефоне: больше - резче, но медленнее
+  maxPixels: 3700000, // предел чёткости дерева: меньше - быстрее на больших экранах
+  skyPixels: 8300000, // предел чёткости неба (рисуется один раз, поэтому можно больше)
+  lampPower: 0.65,     // сила лунного света от курсора
+  lampRadius: 114,    // радиус света от курсора
+  moonSize: 0.055,    // радиус луны (доля меньшей стороны экрана)
+  moonPhase: 0.75,    // освещённая часть луны: 0.5 - половина, 1 - полная
+  moonGlow: 1.0,      // яркость свечения вокруг луны в небе
+  moonLight: 0.56,    // сколько лунного света падает на дерево и траву
+  darkness: 0.23,     // яркость в тени: меньше - темнее ночь
+  wind: 1.0,          // сила ветра: 0 - штиль, 2 - сильный
+  sway: 0.3,          // размах движения дерева (траву не меняет): 1 - прежний
+  flutter: 1.0,       // трепет всей листвы, включая верх кроны: 0 - выключить
+  strands: 500,       // количество свисающих веток (меньше - быстрее)
+  frontShare: 0.36,   // доля веток в переднем слое
+  backLength: 0.8,    // длина задних веток: 1 - прежняя
+  minStrand: 130,     // самая короткая ветка с листьями
+  leafSize: 1.25,     // размер листьев: 1 - исходный
+  leafWidth: 0.8,     // ширина листьев: 1 - исходная узкая форма
+  tuft: 55,           // ширина одного «зубца» нижнего края передней листвы
+  toothDepth: 100,     // глубина зубцов: 0 - ровный край
+  gust: 1.0,          // волна ветра по передним прядям: 0 - выключить
+};
+
+// у кого в системе выключены анимации - ветер заметно тише
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { SET.wind *= .25; SET.flutter *= .25; }
+
+const cv = document.getElementById('c');   // холст дерева и травы (небо - отдельный холст)
+const gl = cv.getContext('webgl', { antialias: true, alpha: true, powerPreference: 'high-performance' });
+if (!gl) {
+  document.getElementById('scene').insertAdjacentHTML('beforeend', '<div class="note">Для этой страницы нужен WebGL. Включите аппаратное ускорение или обновите браузер.</div>');
+  return;
+}
+const coarse = matchMedia('(pointer: coarse)').matches;   // телефон или планшет
+/* ================= 2. ПОМОЩНИКИ ================= */
+// GY - высота земли, CX - центр ствола (в условных единицах сцены)
+const GY = 770, CX = 860;           // уровень земли и ствол в координатах сцены
+
+// «случайные» числа с зерном: дерево выглядит одинаково при каждом открытии
+let seed = 7;
+const rnd = (a = 1, b) => {
+  seed = (seed * 16807) % 2147483647;
+  const r = seed / 2147483647;
+  return b === undefined ? r * a : a + r * (b - a);
+};
+// плавный шум - из него получаются кора, неровности и лунные пятна
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise = (x, y) => {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+};
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+// линия земли: слегка волнистая
+const groundY = x => GY + Math.sin(x * .004) * 5 + Math.sin(x * .013 + 2) * 2.5;
+
+/* ---------- ствол и сучья: объёмные, с корой ---------- */
+/* ================= 3. СТВОЛ И ВЕТВИ ================= */
+// плавная кривая из точек с толщиной: r0 - в начале, r1 - в конце
+function bezier(p, n, r0, r1) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, m = 1 - t;
+    const x = m*m*m*p[0] + 3*m*m*t*p[2] + 3*m*t*t*p[4] + t*t*t*p[6];
+    const y = m*m*m*p[1] + 3*m*m*t*p[3] + 3*m*t*t*p[5] + t*t*t*p[7];
+    out.push({ x, y, r: r0 + (r1 - r0) * t });
+  }
+  return out;
+}
+// СТВОЛ: координаты изгиба, затем толщина внизу (54) и вверху (40)
+const trunk = bezier([CX + 3, GY + 16, CX - 2, 700, CX + 4, 610, CX, 505], 44, 54, 40);
+trunk.forEach((p, i) => { const t = i / 44; p.r += 34 * Math.pow(1 - t, 6) + 6 * Math.pow(t, 5); });
+const limbs = [trunk], tips = [], mains = [];
+// ветвь растёт с изломами, даёт боковые побеги и на концах клонится вниз
+// x, y - начало; ang - направление; len - длина; r - толщина; depth - уровень побега
+function branch(x, y, ang, len, r, depth) {
+  const step = 9, n = Math.max(4, Math.round(len / step)), pts = [{ x, y, r }], forks = [];
+  let a = ang, turn = 0;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    turn = turn * .6 + rnd(-.2, .2);
+    a += turn + (ang - a) * .12;
+    if (rnd() < .07) a += rnd(-.5, .5);
+    if (t > .55) a += Math.sin(Math.PI / 2 - a) * .06 * (depth + 1) * .6;
+    const e = Math.hypot((x - CX) / 385, (y - 440) / (y < 440 ? 325 : 200));
+    if (e > .93) a += Math.sin(Math.atan2(440 - y, CX - x) - a) * .35;
+    x += Math.cos(a) * step; y += Math.sin(a) * step;
+    const rr = Math.max(1.3, r * (1 - t * .93));   // кончики сходят на нет, без «обрубков»
+    pts.push({ x, y, r: rr });
+    if (depth < 2 && i > 2 && i < n - 1 && i % (depth ? 4 : 5) === 0) forks.push([x, y, a, t, rr]);
+  }
+  limbs.push(pts);
+  tips.push(pts[pts.length - 1]);
+  forks.forEach(([fx, fy, fa, t, fr], k) => {
+    const side = (k + (rnd() < .2)) % 2 ? 1 : -1;
+    let na = fa + side * rnd(.5, 1.25);
+    if (Math.sin(na) > .25) na = fa - side * rnd(.4, .9);
+    branch(fx, fy, na, len * (1 - t * .5) * rnd(.4, .75), fr * rnd(.5, .7), depth + 1);
+  });
+}
+seed = 41;
+// скелетные ветви: [смещение, высота начала, угол, длина, толщина]
+// список главных ветвей: меняйте угол, длину и толщину здесь; seed - другая форма кроны
+[[-20, 560, -2.82, 330, 23], [-14, 535, -2.35, 360, 27], [-6, 512, -1.88, 370, 26],
+ [4, 508, -1.45, 385, 28], [12, 522, -1.0, 370, 26], [18, 548, -.55, 345, 24]]
+.forEach(([dx, y, a, len, r]) => { mains.push([limbs.length, a]); branch(CX + dx, y, a, len, r, 0); });
+
+// ОБРЕЗКА: убираем короткие голые побеги внизу кроны и свисающие концы главных ветвей
+{
+  const isMain = new Map(mains), kept = [trunk], keptMains = [];
+  limbs.forEach((l, i) => {
+    if (!i) return;
+    if (isMain.has(i)) {
+      let top = 0;
+      l.forEach((p, j) => { if (p.y < l[top].y) top = j; });
+      const cut = l.findIndex((p, j) => j > top && p.y > l[top].y + 22 && Math.abs(p.x - CX) > 150);
+      if (cut > 0) { l.length = cut; for (let k = 0; k < Math.min(8, cut); k++) l[cut - 1 - k].r *= (k + 1) / 9; }
+      keptMains.push([kept.length, isMain.get(i)]); kept.push(l);
+    } else if (l.every(p => p.y <= 485)) kept.push(l);
+  });
+  limbs.splice(0, limbs.length, ...kept);
+  mains.splice(0, mains.length, ...keptMains);
+  tips.splice(0, tips.length, ...kept.slice(1).map(l => l[l.length - 1]));
+}
+// область, в которой рисуется древесина
+const BX = CX - 460, BY = 60, BW = 920, BH = 740;
+// КОРА: здесь строится только форма (полосы треугольников вдоль ветвей),
+// а рисунок коры считает видеокарта - раздел 6. Это в сотни раз быстрее.
+function woodMesh() {
+  // ствол чуть продлён вверх и сужается, чтобы ветви вырастали из него без швов
+  const crown = bezier([CX, 505, CX, 488, CX + 1, 476, CX + 2, 462], 8, 40, 12).slice(1);
+  const paths = [trunk.concat(crown), ...limbs.slice(1)];
+  // основания главных ветвей уходят внутрь ствола
+  for (const [li, a] of mains) {
+    const l = paths[li], p = l[0];
+    const bx = CX + (p.x - CX) * .2, by = p.y + 85;
+    const root = bezier([bx, by, bx, by - 40, p.x - Math.cos(a) * 32, p.y - Math.sin(a) * 32, p.x, p.y], 12, p.r * .8, p.r);
+    paths[li] = root.concat(l.slice(1));
+  }
+  const out = [];
+  // порядок: побеги (позади), ствол, главные ветви (поверх ствола)
+  const main = new Set(mains.map(m => m[0]));
+  const order = paths.map((_, li) => li).sort((a, b) => (main.has(a) ? 2 : a ? 0 : 1) - (main.has(b) ? 2 : b ? 0 : 1));
+  let behind = 0, trunkEnd = 0;
+  order.forEach(li => {
+    const l = paths[li], isMain = main.has(li);
+    if (li === 0) behind = out.length / 10;
+    const across = li === 0 ? 20 : l[0].r > 9 ? 10 : 4;
+    const base = li === 0 ? trunk[0].r : l[0].r;
+    let len = 0;
+    const rows = l.map((p, i) => {
+      const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)];
+      const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+      if (i) len += Math.hypot(p.x - l[i-1].x, p.y - l[i-1].y);
+      const nx = -dy / L, ny = dx / L, row = [];
+      // корень главной ветви плавно «вплавляется» в ствол
+      const fade = isMain ? clamp((len - 22) / 95, 0, 1) : 1;
+      for (let j = 0; j <= across; j++) {
+        const u = Math.sin(Math.PI * (j / across - .5));
+        const r = p.r * (1 + (noise(len * .03, li * 9 + (u < 0 ? -4 : 4)) - .5) * (li ? .14 : .07));
+        row.push([p.x + nx * u * r, p.y + ny * u * r, u, len, r, base, (li * 17.31) % 97, fade, nx, ny]);
+      }
+      return row;
+    });
+    for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < across; j++) {
+      const a = rows[i][j], b = rows[i][j+1], c = rows[i+1][j], d = rows[i+1][j+1];
+      out.push(...a, ...b, ...c, ...c, ...b, ...d);
+    }
+    if (li === 0) trunkEnd = out.length / 10;
+  });
+  return { data: new Float32Array(out), behind, trunkEnd };
+}
+
+/* ---------- свисающие плети с узкими листьями ---------- */
+/* ================= 4. ЛИСТВА ================= */
+// детализация картинок веток
+const SS = 1.5;   // детализация спрайтов
+// тон: 0 - дальние, 1 - теневые, 2 - средние, 3 - освещённые
+// цвета листьев: h - оттенок, s - насыщенность, l - яркость
+const TONES = [
+  { h: 66, s: 36, l: 16, stem: '#3f3d1a' },
+  { h: 63, s: 46, l: 29, stem: '#665f22' },
+  { h: 56, s: 56, l: 41, stem: '#97832c' },
+  { h: 52, s: 68, l: 50, stem: '#c2a238' },
+];
+// ЗАГОТОВКИ ЛИСТЬЕВ: по 8 на тон (первые две - затенённые), потом только копируются
+const STAMPS = TONES.map(T => Array.from({ length: 8 }, (_, i) => {
+  const c = mk(50, 16), g = c.getContext('2d');
+  const h = T.h + rnd(-6, 8), sat = T.s + rnd(-7, 7), light = T.l + (i < 2 ? rnd(-13, -7) : rnd(-4, 11));
+  const half = k => { g.beginPath(); g.moveTo(1, 8); g.quadraticCurveTo(25, 8 + k, 49, 8); g.fill(); };
+  g.fillStyle = `hsl(${h},${sat}%,${light}%)`;
+  g.beginPath(); g.moveTo(1, 8); g.quadraticCurveTo(25, -4.5, 49, 8); g.quadraticCurveTo(25, 20.5, 1, 8); g.fill();
+  g.fillStyle = 'rgba(8,14,4,.3)'; half(12.5);
+  g.strokeStyle = `hsla(${h},${sat}%,${light + 16}%,.45)`; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(1, 8); g.lineTo(49, 8); g.stroke();
+  return c;
+}));
+let seed2 = 99;
+const rnd2 = (a, b) => { seed2 = (seed2 * 16807) % 2147483647; return a + seed2 / 2147483647 * (b - a); };
+// рисует одну свисающую ветку с листьями длиной L
+function makeStrand(tone, L, arch) {
+  const T = TONES[tone], W = 120;
+  const c = mk(W * SS, (L + 90) * SS), g = c.getContext('2d');
+  g.scale(SS, SS);
+  const ax = arch > 0 ? 34 : W - 34, ay = 30;
+  const reach = rnd(14, 36) * arch, rise = rnd(6, 24), ph = rnd(6.3);
+  let minX = ax, maxX = ax;                       // реальная ширина рисунка
+  const see = x => { if (x < minX) minX = x; if (x > maxX) maxX = x; };
+  const at = q => ({
+    x: ax + reach * (1 - Math.exp(-q / 40)) + Math.sin(q * .022 + ph) * 4 * q / L,
+    y: ay + q - rise * 2.2 * (q / 40) * Math.exp(-q / 40)
+  });
+  g.strokeStyle = T.stem; g.lineWidth = 2; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(ax, ay);
+  for (let q = 5; q <= L; q += 5) { const p = at(q); g.lineTo(p.x, p.y); see(p.x); }
+  g.stroke();
+  // листья очередно вдоль побега: узкие, ланцетные, острием вниз
+  let side = 1;
+  const vigor = rnd(.8, 1.25);                  // у каждой пряди свой размер листьев
+  for (let q = 4; q <= L; q += 3.4) {
+    const p = at(q), t = q / L;
+    side = -side;
+    const ang = Math.PI / 2 - side * rnd(.18, .62);
+    const pick = rnd();
+    const size = pick < .22 ? rnd(.5, .75) : pick > .8 ? rnd(1.3, 1.65) : rnd(.85, 1.15);
+    const len = 15.5 * SET.leafSize * size * vigor * (1 - t * .35) * (q < 20 ? .7 : 1);
+    const stamp = STAMPS[tone][rnd() < .25 ? (rnd() * 2) | 0 : 2 + ((rnd() * 6) | 0)];
+    const cos = Math.cos(ang), sin = Math.sin(ang);
+    const ex = p.x + cos * len, ey = p.y + sin * len;
+    const nx = -sin * len * .13 * SET.leafWidth, ny = cos * len * .13 * SET.leafWidth;
+    const mx = (p.x + ex) / 2, my = (p.y + ey) / 2;
+    see(p.x); see(ex); see(mx + nx); see(mx - nx);
+    const k = SS * len / 48;
+    g.setTransform(cos * k, sin * k, -sin * k * side * SET.leafWidth, cos * k * side * SET.leafWidth, p.x * SS, p.y * SS);
+    g.drawImage(stamp, -1, -8);
+  }
+  for (let q = 5.5; q <= L; q += 4.2) {
+    const p = at(q), ang = Math.PI / 2 + (rnd2(0, 1) < .5 ? -1 : 1) * rnd2(.3, .95);
+    const len = rnd2(10, 19) * SET.leafSize * vigor * (1 - q / L * .3), k = SS * len / 48;
+    const cos = Math.cos(ang), sin = Math.sin(ang);
+    see(p.x + cos * len - sin * len * .14 * SET.leafWidth); see(p.x + cos * len + sin * len * .14 * SET.leafWidth);
+    g.setTransform(cos * k, sin * k, -sin * k * SET.leafWidth, cos * k * SET.leafWidth, p.x * SS, p.y * SS);
+    g.drawImage(STAMPS[tone][(rnd2(0, 8)) | 0], -1, -8);
+  }
+  // пустые поля отрезаются: видеокарта не тратит время на прозрачные пиксели
+  const cx0 = Math.max(0, Math.floor((minX - 1.5) * SS)), cx1 = Math.min(c.width, Math.ceil((maxX + 1.5) * SS));
+  return { c, cx0, cw: cx1 - cx0, ax: ax - cx0 / SS, ay, w: (cx1 - cx0) / SS, h: c.height / SS, L, arch, reach };
+}
+// варианты длины веток
+const LENGTHS = [70, 100, 130, 170, 220, 280, 370, 470];
+const sprites = [];
+for (let tone = 0; tone < TONES.length; tone++) {
+  const set = [];
+  for (const L of LENGTHS) {
+    for (let k = 0; k < 4; k++) set.push(makeStrand(tone, L, k % 2 ? 1 : -1));
+    await breathe();
+  }
+  sprites.push(set);
+}
+
+// три слоя: за стволом, средний и передний
+const layers = [[], [], []];
+// нижний край передней листвы: над стволом выше, по бокам ниже, рваными зубцами
+// КОНТУР КРОНЫ: [x, y] - как низко свисают кончики в этом месте (770 - земля)
+const HEM = [[446, 743], [492, 765], [565, 768], [601, 706], [646, 652], [701, 597], [765, 579], [828, 606],
+  [883, 679], [937, 688], [992, 675], [1046, 656], [1101, 634], [1137, 593]];
+// боковые края: [y, x слева, x справа]
+const SIDES = [[300, 492, 1146], [380, 469, 1150], [445, 465, 1160], [525, 442, 1130], [590, 424, 1126], [660, 433, 1120]];
+const along = (tab, v, c) => {                       // значение между точками таблицы
+  let i = 1;
+  while (i < tab.length - 1 && tab[i][0] < v) i++;
+  const a = tab[i - 1], b = tab[i];
+  return a[c] + (b[c] - a[c]) * clamp((v - a[0]) / (b[0] - a[0]), 0, 1);
+};
+const edge = x => {
+  const k = x / SET.tuft + noise(x * .02, 3) * .9, tri = Math.abs(k - Math.floor(k) - .5) * 2;   // 0 - остриё, 1 - просвет
+  return along(HEM, x, 1) - SET.toothDepth * Math.pow(tri, 1.2);
+};
+// крепит ветку в точке (x, y) на ветви дерева
+function addStrand(layer, x, y, L) {
+  const arch = (x - CX + rnd(-90, 90)) < 0 ? -1 : 1;
+  L = Math.min(L, GY - rnd(12, 55) - y);
+  if (layer > 0 && Math.abs(x - CX) < 120) L = Math.min(L, rnd(445, 575) - y);
+  L = Math.max(L, SET.minStrand);             // коротких веток не остаётся
+  const lit = .65 - (x - CX) / 1100 - (y - 120) / 420 + rnd(-.3, .3);
+  const tone = layer === 0 ? 0 : layer === 1 ? (lit > .3 ? 2 : 1) : (lit > .35 ? 3 : 2);
+  if (layer === 0) L *= SET.backLength;       // задний слой чуть короче
+  if (layer > 0) {
+    // конец пряди (с листьями он ниже на ~25) не выходит за край; большинство передних доходят до него
+    const max = edge(x + arch * 25) - 25 - y - (layer === 1 ? 25 : 0);
+    L = layer === 2 && rnd() < .6 ? max : Math.min(L, max);
+    if (L < 45) return;
+  }
+  const best = LENGTHS.reduce((a, b) => Math.abs(b - L) < Math.abs(a - L) ? b : a);
+  const pool = sprites[tone].filter(s => s.arch === arch && s.L === best);
+  const sp = pool[(rnd() * pool.length) | 0];
+  const sy = clamp(L / sp.L, .55, 1.3), sx = rnd(.8, 1.15);
+  layers[layer].push({ sp, x, y, sx, sy, len: sp.L * sy, ph: rnd(6.3), amp: clamp(L / 420, .65, 1), p: 0, v: 0 });
+}
+// точки крепления - вдоль тонких и средних ветвей
+const anchors = [];
+limbs.slice(1).forEach(l => l.forEach((p, i) => { if (i && p.r < 15 && p.y < 530) anchors.push(p); }));
+for (let i = anchors.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [anchors[i], anchors[j]] = [anchors[j], anchors[i]]; }
+// разброс длины: часть короткие, остальные длинные
+const length = () => rnd() < .2 ? rnd(SET.minStrand, 230) : rnd(180, 470);   // ветки разной длины
+for (let i = 0; i < SET.strands; i++) {
+  const p = anchors[i % anchors.length], q = rnd();
+  addStrand(q < .28 ? 0 : q < 1 - SET.frontShare ? 1 : 2, p.x + rnd(-1, 1), p.y + rnd(-1, 1), length());
+}
+tips.forEach(p => { for (let i = 0; i < 2; i++) addStrand(i ? 1 + (rnd() < .4) : 0, p.x, p.y, length() * .85); });
+// добавляет переднюю прядь точно в заданное место
+function addFront(x, y, L) {
+  const arch = x < CX ? -1 : 1, best = LENGTHS.reduce((a, b) => Math.abs(b - L) < Math.abs(a - L) ? b : a);
+  const pool = sprites[x < CX + 60 && y < 520 ? 3 : 2].filter(s => s.arch === arch && s.L === best);
+  const sp = pool[(rnd() * pool.length) | 0], sy = clamp(L / sp.L, .55, 1.3);
+  layers[2].push({ sp, x: x - arch * 20, y, sx: rnd(.85, 1.1), sy, len: sp.L * sy, ph: rnd(6.3), amp: clamp(L / 420, .65, 1), p: 0, v: 0 });
+}
+// нижний край: в каждом месте контура есть прядь, доходящая до него
+for (let x = 455; x <= 1135; x += SET.tuft * .55) {
+  const near = anchors.filter(p => Math.abs(p.x - x) < 45);
+  if (!near.length) continue;
+  const p = near[(rnd() * near.length) | 0], y = Math.max(p.y, 360);
+  addFront(x, y, edge(x) - y - 30);
+}
+// бока: короткие пряди разной длины, торчащие наружу
+for (let y = 390; y <= 640; y += 22) for (const [c, dir] of [[1, 1], [2, -1]]) {
+  const L = rnd(80, 150);
+  addFront(along(SIDES, y, c) + dir * (rnd(5, 35) + clamp(480 - y, 0, 90) * .7), y - L * .45, L);   // вверху ближе к кроне
+}
+// ШАПКА: передние пряди ложатся поверх задних по макушке и верхним краям
+{
+  const rear = layers[0].concat(layers[1]), mid = q => q.x + q.sp.reach * q.sx;
+  // макушка: чуть выше самой высокой задней пряди в каждом месте
+  for (let x = 450; x <= 1270; x += 30) {
+    const near = rear.filter(q => Math.abs(mid(q) - x) < 28);
+    if (!near.length) continue;
+    const top = Math.min(...near.map(q => q.y));
+    addFront(x + rnd(-6, 6), top - rnd(8, 18), rnd(120, 190));
+    addFront(x + rnd(-10, 10), top + rnd(25, 55), rnd(130, 210));
+  }
+  // бока до середины кроны: прядь на самом краю задней листвы
+  for (let y = 180; y <= 500; y += 34) {
+    const near = rear.filter(q => q.y <= y && q.y + q.len >= y);
+    if (!near.length) continue;
+    const xs = near.map(mid);
+    addFront(Math.min(...xs) + rnd(-4, 8), y - rnd(35, 55), rnd(100, 160));
+    addFront(Math.max(...xs) + rnd(-8, 4), y - rnd(35, 55), rnd(100, 160));
+  }
+}
+layers.forEach(l => l.sort((a, b) => a.y - b.y));
+
+/* ================= 5. ВЕТЕР ================= */
+// смещение от ветра в точке x в момент t
+const wind = (x, t, ph) =>
+  SET.wind * SET.sway * (Math.sin(t * .9 - x * .006) * 9 + Math.sin(t * .37 - x * .002 + 1) * 7 + Math.sin(t * 1.9 + ph) * 4.5);
+
+// то же смещение ветвей по горизонтали, что и на видеокарте
+const bough = (x, y, t, k) => {
+  const f = clamp(Math.hypot(Math.max(Math.abs(x - CX) - 75, 0), Math.max(525 - y, 0)) / 230, 0, 1);
+  return f * f * (3 - 2 * f) * (SET.wind * SET.sway * (k * (Math.sin(t * .9 - x * .006) * 9 + Math.sin(t * .37 - x * .002 + 1) * 7) * .64));
+};
+// свой ритм пряди и порыв - те же формулы, что в шейдере, чтобы касание попадало по ветке
+const extra = (s, t, k) => {
+  const v = Math.sin(s.ph * 12.9898) * 43758.5453, own = v - Math.floor(v), front = meshes.indexOf(s.mesh) / 2;
+  return SET.wind * SET.sway * SET.flutter * Math.sin(t * (1.1 + own * .9) + own * 6.283) * (5 + 8 * Math.sqrt(k)) +
+    front * SET.wind * SET.sway * SET.gust * Math.sin(t * 1.8 - s.x * .022 + own * 1.5) * (11 + 16 * k);
+};
+// S - масштаб сцены, ox/oy - сдвиг камеры
+let S = 1, DPR = 1, ox = 0, oy = 0, vw = 0, vh = 0;
+
+/* ================= 6. ГРАФИКА (WebGL) ================= */
+const shader = (type, src) => {
+  const h = gl.createShader(type); gl.shaderSource(h, src); gl.compileShader(h);
+  if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(h));
+  return h;
+};
+// НОЧНОЙ СВЕТ: moon - положение луны.
+// vec3(.6, .82, 1.3) - холодный цвет лунного света.
+const LIGHT = `
+uniform vec2 moon; uniform vec3 lamp, fa, fb;
+// зелёный отсвет светлячка: f.xy - где он, f.z - яркость, 48 - радиус света
+vec3 bug(vec3 c, vec2 w, vec3 f) { float d = distance(w, f.xy) / 48.; return c * .9 * vec3(.3, 1., .35) * f.z * exp(-d * d * 1.6); }
+vec3 night(vec3 c, vec2 w) {
+  float lum = dot(c, vec3(.3, .59, .11));
+  vec3 n = mix(c, lum * vec3(.6, .82, 1.3), .62);
+  n *= ${SET.darkness.toFixed(3)} + ${SET.moonLight.toFixed(3)} * clamp(1. - distance(w, moon) / 1500., 0., 1.);
+  float d = distance(w, lamp.xy) / ${SET.lampRadius.toFixed(1)};
+  // тот же холодный цвет, что у луны
+  return n + bug(c, w, fa) + bug(c, w, fb) + mix(c, lum * vec3(.6, .82, 1.3), .62) * lamp.z * exp(-d * d * 1.5);
+}`;
+function program(vs, fs, attrs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs.startsWith('#') ? fs : 'precision mediump float;' + fs));
+  attrs.forEach((n, i) => gl.bindAttribLocation(p, i, n));
+  gl.linkProgram(p);
+  const u = n => gl.getUniformLocation(p, n);
+  return { p, m: u('m'), moon: u('moon'), lamp: u('lamp'), time: u('time') };
+}
+// ствол - одна готовая картинка
+const SWAY = 'uniform float time;float grow(vec2 p){return smoothstep(0.,230.,length(vec2(max(abs(p.x-' + CX.toFixed(1) + ')-75.,0.),max(525.-p.y,0.))));}' +
+  'float lush(vec2 p){return grow(p)*' + (SET.wind * SET.sway).toFixed(3) + '*(sin(time*.9-p.x*.006)*9.+sin(time*.37-p.x*.002+1.)*7.)*.64;}';
+// СТВОЛ. Луна слева сверху (~40°), прямой свет над стволом перекрыт кроной, поэтому:
+// под кроной темно, к земле чуть светлее, левый бок ловит отражённый свет, правый уходит в тень,
+// а рыцарь отбрасывает на кору тень вправо и вниз (k - его силуэт)
+const TEX_FS = 'uniform sampler2D s,k;uniform float time;varying vec2 v,w;' + LIGHT +
+  'float sil(vec2 p){vec2 u=(p-vec2(640.,630.))/200.;return u.x<0.||u.y<0.||u.x>1.||u.y>.8?0.:texture2D(k,u).a;}' +
+  'void main(){vec4 t=texture2D(s,v);' +
+  'float deep=mix(.5,.78,smoothstep(650.,775.,w.y));' +
+  'deep*=mix(1.18,.62,smoothstep(' + (CX - 55).toFixed(1) + ',' + (CX + 55).toFixed(1) + ',w.x));' +
+  'deep*=.9+.14*sin(w.x*.09+sin(w.y*.06+time*.8)*2.)*sin(w.y*.11+time*.55);' +
+  'vec2 o=w-vec2(17.,13.);' +
+  'float sh=(sil(o)+sil(o+vec2(5.,0.))+sil(o-vec2(5.,0.))+sil(o+vec2(0.,5.))+sil(o-vec2(0.,5.)))*.2;' +
+  'gl_FragColor=vec4(night(t.rgb,w)*deep*(1.-.6*sh),t.a);}';
+// ствол - одна готовая картинка
+const tree = program(
+  'attribute vec2 p,q;uniform vec4 m;varying vec2 v,w;void main(){v=q;w=p;gl_Position=vec4(w*m.xy+m.zw,0.,1.);}',
+  TEX_FS, ['p', 'q']);
+// ветки с листьями: ветер считает видеокарта, процессору остаются только касания
+const hang = program(
+  'attribute vec4 a,b;attribute float push,ay;uniform float front;uniform vec4 m;varying vec2 v,w;varying float sh;' + SWAY +
+  'void main(){float bend=' + (SET.wind * SET.sway).toFixed(3) + '*(sin(time*.9-b.y*.006)*9.+sin(time*.37-b.y*.002+1.)*7.+sin(time*1.9+b.z)*4.5)*b.w*1.5+push;' +
+  'vec2 r=a.xy+vec2((bend+lush(vec2(b.y,ay)))*b.x,0.);v=a.zw;' +
+  // трепет: не зависит от расстояния до крепления, поэтому верх кроны тоже живой
+  'float f=' + (SET.wind * SET.sway * SET.flutter).toFixed(3) + ';' +
+  'r.x+=f*(sin(time*1.7+b.z+a.y*.02)*2.6+sin(time*2.9+b.z*3.+a.y*.047)*1.4);' +
+  'r.y+=f*sin(time*2.3+b.z*2.+a.x*.03)*1.8;' +
+  // у каждой пряди свой ритм: соседние расходятся, и в густой середине видно движение
+  // (5. - размах у крепления, 8. - добавка к концу пряди)
+  'float own=fract(sin(b.z*12.9898)*43758.5453);' +
+  'r.x+=f*sin(time*(1.1+own*.9)+own*6.283)*(5.+8.*sqrt(b.x));' +
+  // порыв: волна бежит слева направо по передним прядям (b.y - место пряди по ширине)
+  'r.x+=front*' + (SET.wind * SET.sway * SET.gust).toFixed(3) + '*sin(time*1.8-b.y*.022+own*1.5)*(11.+16.*b.x);w=r;' +
+  // объём кроны: светлее со стороны луны, темнее внутри и под куполом, пряди чередуются по глубине
+  'vec2 d=(a.xy-vec2(' + CX.toFixed(1) + ',440.))/vec2(420.,330.);' +
+  'sh=clamp(.82+.34*dot(d,vec2(-.75,-.66)),.48,1.2);' +
+  'sh*=1.-.38*exp(-d.x*d.x*7.)*smoothstep(400.,560.,a.y);' +
+  'sh*=1.-.22*smoothstep(520.,730.,a.y);' +
+  'sh*=.86+.3*fract(sin(b.z*91.7)*437.5);' +
+  // глубина: дальние слои темнее, передние пряди читаются на их фоне
+  'sh*=front>.75?1.18:(front>.25?.74:.6);' +
+  'gl_Position=vec4(r*m.xy+m.zw,0.,1.);}',
+  'uniform sampler2D s;varying vec2 v,w;varying float sh;' + LIGHT + 'void main(){vec4 t=texture2D(s,v);gl_FragColor=vec4(night(t.rgb,w)*sh,t.a);}', ['a', 'b', 'push', 'ay']);
+
+const frontLoc = gl.getUniformLocation(hang.p, 'front');
+// КОРА ИВЫ: вытянутые переплетающиеся гребни, глубокие борозды, поперечные трещины, лишайник.
+// Тонкие ветви гладкие, золотисто-оливковые (ива «Хрисокома»). Цвета - в конце шейдера.
+const bark = program(
+  'attribute vec2 p;attribute vec2 uv;attribute vec4 k;attribute vec2 n;uniform vec4 m;' +
+  'varying vec2 w,q,nn;varying vec4 i;' +
+  'void main(){w=p;q=uv;i=k;nn=n;float z=sqrt(max(0.,1.-uv.x*uv.x))*k.x;gl_Position=vec4(p*m.xy+m.zw,1.-z/50.,1.);}',
+  `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 w,q,nn;varying vec4 i;
+vec2 hash2(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.xx+a.yz)*a.zy);}
+float vn(vec2 p){vec2 c=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash2(c).x,hash2(c+vec2(1,0)).x,f.x),mix(hash2(c+vec2(0,1)).x,hash2(c+1.).x,f.x),f.y);}
+// расстояние до границы «плиты» коры
+float plates(vec2 world,vec2 size){vec2 p=world/size,c=floor(p),f=fract(p),ra=vec2(0),rb=vec2(0);float a=8.,b=8.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));
+    vec2 d=g+hash2(c+g)*.85-f;float l=dot(d,d);if(l<a){b=a;rb=ra;a=l;ra=d;}else if(l<b){b=l;rb=d;}}
+  vec2 n=rb-ra;float len=max(length(n),1e-4);
+  return (b-a)/(2.*len)/length(n/len/size);}
+// высота рельефа; s - вокруг ствола, v - вдоль
+vec2 relief(float s,float v){
+  vec2 p=vec2(s,v);
+  float sx=s+(vn(p*vec2(.07,.022))-.5)*10.+sin(v*.05+vn(p*vec2(.085,.006))*6.283)*3.+(vn(p*vec2(.33,.09))-.5)*3.2;
+  float vy=v+(vn(p*.08)-.5)*16.;
+  float e=plates(vec2(sx,vy),vec2(10.,58.))+(vn(p*vec2(.55,.2))-.5)*1.3;   // рваные края
+  float ridge=smoothstep(-.3,1.1+2.1*vn(p*vec2(.09,.03)+9.),e);
+  float fibre=vn(vec2(sx*.62,vy*.06))*.6+vn(vec2(sx*1.45,vy*.21))*.4;
+  float cr=plates(vec2(sx+119.,vy),vec2(7.5,13.));
+  float crack=(1.-smoothstep(.0,.8,cr))*smoothstep(.38,.7,vn(p*.09+5.));
+  return vec2(ridge*(.62+.7*fibre)-crack*.34*ridge,ridge);
+}
+void main(){
+  if(w.y>${GY.toFixed(1)}+sin(w.x*.004)*5.+sin(w.x*.013+2.)*2.5+2.)discard;
+  float u=clamp(q.x,-.999,.999),z=sqrt(1.-u*u),r=i.x;
+  float s=(asin(u)*.6+u*.4)*max(i.y*.9,9.)+i.z*13.;
+  float v=q.y+i.z*31.;
+  float thick=smoothstep(5.,19.,r);
+  vec2 h=relief(s,v);
+  float e=.8;
+  float ds=(relief(s+e,v).x-h.x)/e, dv=(relief(s,v+e).x-h.x)/e;
+  // у тонких ветвей - гладкая кора с продольными жилками
+  float streak=vn(vec2(s*.9,v*.07))-.5;
+  float lent=smoothstep(.72,.86,vn(vec2(s*.45,v*.9)))*(1.-thick);
+  vec3 N=vec3(nn*u,z);
+  float depth=mix(.8,1.45,smoothstep(12.,42.,r))*thick*mix(.35,1.,z);
+  N-=depth*(ds*vec3(nn*z,-u)+dv*vec3(nn.y,-nn.x,0.));
+  N=normalize(N);
+  vec3 L=normalize(vec3(-.64,-.40,.62));
+  float light=.40+.80*max(dot(N,L),0.)+.16*pow(1.-z,3.)*step(u*nn.x,0.);
+  light*=.72+.28*sqrt(z);
+  float tint=vn(vec2(s*.07,v*.02));
+  float grain=vn(w*.9)-.5;
+  // цвета: борозда, гребень, молодая кора
+  float aged=smoothstep(12.,42.,r);
+  vec3 furrow=mix(vec3(.360,.295,.215),vec3(.250,.195,.142),aged);
+  vec3 crest=mix(vec3(.445,.375,.285),vec3(.575,.520,.425),tint);
+  vec3 old=mix(furrow,crest,clamp(h.y*.55+h.x*.55-.08,0.,1.))*(.88+.24*h.x);
+  float lichen=smoothstep(.58,.76,vn(vec2(s*.055,v*.032)+40.))*smoothstep(.5,.9,h.y)*(.45+.55*vn(w*.55));
+  old=mix(old,vec3(.60,.63,.50),lichen*.55);
+  float moss=smoothstep(690.,765.,w.y)*smoothstep(.42,.7,vn(w*.06)+vn(w*.3)*.25-.1);
+  old=mix(old,vec3(.24,.30,.10)*(.8+.6*vn(w*.8)),moss*.7);
+  vec3 young=mix(vec3(.50,.39,.13),vec3(.41,.35,.21),smoothstep(2.,9.,r))*(1.+streak*.45)+lent*.12;
+  vec3 col=mix(young,old,thick)*light*(1.+grain*.3);
+  col*=mix(1.,mix(.80,1.,h.y),thick);                       // тень в глубине борозд
+  col*=clamp(1.08-(w.y-735.)/120.,.66,1.);                 // затемнение у земли
+  col*=clamp(.68+(w.y-470.)/300.,.68,1.);                  // тень кроны
+  float dapple=smoothstep(.42,.72,vn(w*vec2(.07,.022)+7.)*.65+vn(w*vec2(.19,.07))*.35);
+  col*=1.-.42*dapple*clamp((690.-w.y)/170.,0.,1.);        // пятнистые тени листвы
+  float a=smoothstep(0.,1.,i.w*2.1-(1.-z)*.9+(h.y-.6)*.7*(1.-i.w));
+  a=mix(a,1.,step(.999,i.w));
+  if(a<.004)discard;
+  gl_FragColor=vec4(clamp(col,0.,1.)*a,a);
+}`,
+  ['p', 'uv', 'k', 'n']);
+const copy = program(
+  'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}',
+  'uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}', ['p']);
+
+await breathe();
+// область, в которой рисуется древесина, уже задана: BX, BY, BW, BH
+const wood = woodMesh();
+const woodGeo = gl.createBuffer(), fullQuad = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, woodGeo); gl.bufferData(gl.ARRAY_BUFFER, wood.data, gl.STATIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER, fullQuad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+// рисует дерево в картинку с двойным разрешением и уменьшает её - края получаются гладкими
+function bakeWood(scale) {
+  const max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+  const w = Math.round(Math.min(BW * scale, max)), h = Math.round(Math.min(BH * scale, max));
+  const ss = Math.min(2, max / Math.max(w, h), Math.sqrt(12e6 / (w * h)));
+  const target = (tw, th) => {
+    const tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tw, th, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { tex, fb, w: tw, h: th };
+  };
+  const big = target(Math.round(w * ss), Math.round(h * ss));
+  const rb = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, big.w, big.h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  gl.viewport(0, 0, big.w, big.h);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(bark.p);
+  gl.uniform4f(bark.m, 2 / BW, 2 / BH, -2 * BX / BW - 1, -2 * BY / BH - 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, woodGeo);
+  [[2, 0], [2, 8], [4, 16], [2, 32]].forEach(([n, off], a) => { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 40, off); });
+  gl.drawArrays(gl.TRIANGLES, 0, wood.behind);
+  gl.disable(gl.DEPTH_TEST);                       // ствол закрывает всё, что за ним
+  gl.drawArrays(gl.TRIANGLES, wood.behind, wood.trunkEnd - wood.behind);
+  gl.enable(gl.DEPTH_TEST);
+  gl.drawArrays(gl.TRIANGLES, wood.trunkEnd, wood.data.length / 10 - wood.trunkEnd);
+  [1, 2, 3].forEach(a => gl.disableVertexAttribArray(a));
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  const out = target(w, h);
+  gl.viewport(0, 0, w, h);
+  gl.useProgram(copy.p);
+  gl.bindTexture(gl.TEXTURE_2D, big.tex);
+  gl.bindBuffer(gl.ARRAY_BUFFER, fullQuad);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  gl.disableVertexAttribArray(0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(big.fb); gl.deleteFramebuffer(out.fb); gl.deleteRenderbuffer(rb); gl.deleteTexture(big.tex);
+  gl.enable(gl.BLEND);
+  return out.tex;
+}
+// трава качается прямо на видеокарте: процессор её не пересчитывает
+const lawn = program(
+  'attribute vec2 p,q;attribute vec3 c;uniform vec4 m;uniform float time;varying vec2 w;varying vec3 k;' +
+  'void main(){vec2 r=p;r.x+=q.x*' + SET.wind.toFixed(2) + '*(sin(time*.9-p.x*.006)*5.+sin(time*1.9+q.y)*1.6);w=r;k=c;gl_Position=vec4(r*m.xy+m.zw,0.,1.);}',
+  'varying vec2 w;varying vec3 k;' + LIGHT + 'void main(){float g=(w.x-' + (CX + 50).toFixed(1) + ')/330.;gl_FragColor=vec4(night(k,w)*(1.-.5*exp(-g*g*g*g)),1.);}',
+  ['p', 'q', 'c']);
+gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+
+function texture(img, mip) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+  return tex;
+}
+await breathe();
+// все пряди собраны в один атлас: крона рисуется за три вызова
+const atlasTex = (() => {
+  const W = 2048, H = 4096, pad = 6, all = sprites.flat().sort((a, b) => b.c.height - a.c.height);
+  let x = 0, y = 0, row = 0;
+  for (const s of all) {                        // укладка полками, от высоких к низким
+    if (x + s.cw > W) { x = 0; y += row + pad; row = 0; }
+    s.ux = x; s.uy = y; x += s.cw + pad; row = Math.max(row, s.c.height);
+  }
+  const fit = Math.min(1, H / (y + row));
+  const big = mk(W, H), g = big.getContext('2d');
+  for (const s of all) {
+    const X = s.ux * fit, Y = s.uy * fit, w = s.cw * fit, h = s.c.height * fit;
+    g.drawImage(s.c, s.cx0, 0, s.cw, s.c.height, X, Y, w, h);
+    s.uv = [X / W, Y / H, (X + w) / W, (Y + h) / H];
+    s.c = null;
+  }
+  // на телефоне экран мелкий: половинного размера хватает, а памяти нужно вчетверо меньше
+  const phone = Math.min(screen.width, screen.height) < 700;
+  const max = Math.min(phone ? H / 2 : H, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  if (max >= H) return texture(big, true);
+  const small = mk(max / 2, max); small.getContext('2d').drawImage(big, 0, 0, max / 2, max);
+  return texture(small, true);
+})();
+
+await breathe();
+// геометрия листвы создаётся один раз и лежит в видеопамяти
+const N = 6, V = (N + 1) * 2;   // вершин на ветку
+const meshes = layers.map(list => {
+  const data = new Float32Array(list.length * V * 9), push = new Float32Array(list.length * V);
+  let n = 0;
+  for (const s of list) {
+    const sp = s.sp, [u0, v0, u1, v1] = sp.uv;
+    const w = sp.w * s.sx, h = sp.h * s.sy, x0 = s.x - sp.ax * s.sx, y0 = s.y - sp.ay * s.sy;
+    for (let i = 0; i <= N; i++) {
+      const k = Math.pow(Math.max(0, i / N - sp.ay / sp.h), 1.7);
+      for (let c = 0; c < 2; c++) {
+        data.set([x0 + w * c, y0 + h * i / N, c ? u1 : u0, v0 + (v1 - v0) * i / N, k, s.x, s.ph, s.amp, s.y], n);
+        n += 9;
+      }
+    }
+  }
+  const buf = gl.createBuffer(), pushBuf = gl.createBuffer(), idxBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pushBuf); gl.bufferData(gl.ARRAY_BUFFER, push, gl.DYNAMIC_DRAW);
+  const idx = new Uint16Array(list.length * N * 6);
+  for (let s = 0, j = 0; s < list.length; s++) for (let i = 0; i < N; i++) {
+    const a = s * V + i * 2;
+    idx.set([a, a + 1, a + 2, a + 2, a + 1, a + 3], j); j += 6;
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  return { list, push, buf, pushBuf, idxBuf, count: idx.length, moving: false };
+});
+function draw(buf, count) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+  gl.drawArrays(gl.TRIANGLES, 0, count);
+  gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1);
+}
+function quad(d, i, x0, y0, x1, x2, y1, x3, u0, v0, u1, v1) {
+  // верх: x0..x1 на высоте y0, низ: x2..x3 на высоте y1
+  d.set([x0, y0, u0, v0, x1, y0, u1, v0, x2, y1, u0, v1, x2, y1, u0, v1, x1, y0, u1, v0, x3, y1, u1, v1], i);
+}
+// рисует слой листвы; на видеокарту отправляются только отклонения от касаний
+function drawLayer(mesh, t) {
+  gl.useProgram(hang.p);
+  gl.uniform1f(hang.time, t);
+  gl.uniform1f(frontLoc, meshes.indexOf(mesh) / 2);   // 0 - задний слой, 1 - передний
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.pushBuf);
+  if (mesh.dirty) {
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.push);
+    mesh.dirty = false;
+  }
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 4, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 36, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 36, 16);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 36, 32);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  [0, 1, 2, 3].forEach(a => gl.disableVertexAttribArray(a));
+}
+
+/* ================= 7. МЫШЬ И ПРУЖИНЫ ================= */
+// 16 - упругость ветки, 2.1 - как быстро она успокаивается
+// active - только пряди, которых коснулись; grid - пряди по вертикальным полосам шириной 50
+const active = new Set(), grid = new Map();
+meshes.forEach(m => m.list.forEach((s, i) => {
+  s.mesh = m; s.i = i;
+  const c = Math.floor((s.x + s.sp.reach * s.sx) / 50);
+  if (!grid.has(c)) grid.set(c, []);
+  grid.get(c).push(s);
+}));
+function physics(dt) {
+  for (const s of active) {
+    const k = 16 / (.5 + s.amp);
+    s.v += (-k * s.p - 2.1 * s.v) * dt;
+    s.p = clamp(s.p + s.v * dt, -110, 110);
+    if (Math.abs(s.p) < .05 && Math.abs(s.v) < .5) { s.p = s.v = 0; active.delete(s); }
+    s.mesh.push.fill(s.p, s.i * V, (s.i + 1) * V);
+    s.mesh.dirty = true;
+  }
+}
+let last = null, prevT = 0;
+// толкает ветки рядом с курсором (34 - ширина захвата)
+function brush(e) {
+  if (!e.isPrimary) return;                    // второй палец не дёргает ветки
+  const mx = (e.clientX * DPR - ox) / S, my = (e.clientY * DPR - oy) / S;
+  if (last) {
+    const dx = mx - last.x, dy = my - last.y;
+    const steps = Math.min(12, Math.ceil(Math.hypot(dx, dy) / 25) || 1);
+    const hit = new Set(), t = prevT;
+    for (let j = 1; j <= steps; j++) {
+      const x = last.x + dx * j / steps, y = last.y + dy * j / steps;
+      for (let c = Math.floor((x - 175) / 50); c <= Math.floor((x + 175) / 50); c++) for (const s of grid.get(c) || []) {
+        const f = (y - s.y) / s.len;
+        if (f < 0 || f > 1.03 || hit.has(s)) continue;
+        // где ветка видна сейчас, с учётом ветра
+        const d = x - (s.x + s.sp.reach * s.sx + bough(s.x, s.y, t, Math.pow(f, 1.7)) + (wind(s.x, t, s.ph) * s.amp * 1.5 + s.p) * Math.pow(f, 1.7) + extra(s, t, Math.pow(f, 1.7)));
+        if (Math.abs(d) > 34) continue;
+        hit.add(s); active.add(s);
+        const near = 1 - Math.abs(d) / 34;
+        s.v = clamp(s.v + (clamp(dx, -45, 45) * 5 - Math.sign(d) * Math.min(Math.hypot(dx, dy), 30) * 2) * near * (.35 + f), -420, 420);
+      }
+    }
+  }
+  last = { x: mx, y: my };
+}
+cv.addEventListener('pointerdown', e => { last = null; brush(e); });
+cv.addEventListener('pointermove', brush);
+['pointerleave', 'pointercancel', 'pointerup'].forEach(n => cv.addEventListener(n, () => last = null));
+
+/* ================= 8. ТРАВА ================= */
+const woodBuf = gl.createBuffer(), grassBuf = gl.createBuffer(), grassFrontBuf = gl.createBuffer();
+let grassCount = 0, frontCount = 0, woodTex, woodScale = 1;
+// одна изогнутая травинка: высота h, ширина wid, наклон lean, цвет col
+function blade(d, x, y, h, wid, lean, col, ph) {
+  const SEG = 4;
+  let px = x, py = y, pw = wid, pk = 0, pc = .45;
+  const v = (vx, vy, sw, c) => d.push(vx, vy, sw, ph, col[0] * c, col[1] * c, col[2] * c);
+  for (let i = 1; i <= SEG; i++) {
+    const t = i / SEG;
+    const nx = x + lean * t * t, ny = y - h * (t - .22 * t * t * Math.abs(lean) / h * 2);
+    const nw = wid * (1 - t * t), k = t * t * h / 30, c = .45 + .75 * t;
+    v(px - pw, py, pk, pc); v(px + pw, py, pk, pc); v(nx - nw, ny, k, c);
+    v(nx - nw, ny, k, c); v(px + pw, py, pk, pc); v(nx + nw, ny, k, c);
+    px = nx; py = ny; pw = nw; pk = k; pc = c;
+  }
+}
+function buildGrass() {
+  seed = 313;
+  const x0 = -ox / S - 20, x1 = (cv.width - ox) / S + 20;
+  const back = [], front = [];
+  // ряды от дальнего к ближнему, густота неравномерная - пучками
+  // каждый ряд: [смещение по высоте, высота травы, расстояние между травинками]
+  [[-3, 16, 3.4], [1, 22, 3.6], [6, 24, 3.8], [13, 26, 4.2], [22, 22, 5], [32, 20, 5.5], [44, 20, 6], [58, 18, 7]].forEach(([dy, hh, gap], row) => {
+    for (let x = x0; x < x1; x += rnd(gap * .5, gap * 1.5)) {
+      const tuft = noise(x * .035, row * 7);
+      const h = hh * (.35 + tuft * 1.1) * rnd(.6, 1.25);
+      const g = rnd(), fade = row < 3 ? 1 : Math.max(.2, 1 - (row - 2) * .17);
+      const col = [(.22 + g * .24) * fade, (.40 + g * .22) * fade, (.13 + g * .05) * fade];
+      blade(row < 2 ? back : front, x, groundY(x) + dy + rnd(-3, 3), h, rnd(.9, 1.9), rnd(-.55, .55) * h, col, rnd(6.3));
+    }
+  });
+  gl.bindBuffer(gl.ARRAY_BUFFER, grassBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(back), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, grassFrontBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(front), gl.STATIC_DRAW);
+  grassCount = back.length / 7; frontCount = front.length / 7;
+}
+function drawGrass(t, buf, count) {
+  gl.useProgram(lawn.p);
+  gl.uniform1f(lawn.time, t);
+  [0, 1, 2].forEach(a => gl.enableVertexAttribArray(a));
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 28, 0);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 28, 8);
+  gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 28, 16);
+  gl.drawArrays(gl.TRIANGLES, 0, count);
+  [0, 1, 2].forEach(a => gl.disableVertexAttribArray(a));
+}
+// небо рисуется один раз, в настоящем разрешении экрана (и при масштабировании тоже)
+/* ================= 9. НЕБО ================= */
+const skyCv = document.getElementById('sky');
+let moonX = 0, moonY = 0;          // в CSS-пикселях
+let view = { s: 1, ox: 0, oy: 0 };   // камера в CSS-пикселях
+function buildSky() {
+  const dpr = window.devicePixelRatio || 1;
+  const pinch = window.visualViewport ? window.visualViewport.scale : 1;   // увеличение щипком
+  const K = Math.min(dpr * pinch, Math.sqrt(SET.skyPixels / (vw * vh)));
+  skyCv.width = Math.round(vw * K); skyCv.height = Math.round(vh * K);
+  const g = skyCv.getContext('2d'), W = skyCv.width, H = skyCv.height;
+  const hzCss = view.oy + GY * view.s, hz = hzCss * K;
+  const bg = g.createLinearGradient(0, 0, 0, hz);
+  bg.addColorStop(0, '#02040a'); bg.addColorStop(1, '#0a101d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // ЗВЁЗДЫ: размер задан в пикселях экрана, поэтому при увеличении страницы они не растут
+  let unit = clamp(Math.min(vw, vh) * dpr / 950, 1, 2.2);
+  if (coarse) unit = Math.max(unit, dpr * .8);
+  const px = K / (dpr * pinch);                      // пиксель экрана в пикселях холста
+  seed = 2027;
+  const n = vw * dpr * hzCss * dpr / (unit * unit) / 2600;
+  for (let i = 0; i < n; i++) {
+    const big = rnd() < .04, r = (big ? rnd(1, 1.6) : rnd(.45, .9)) * unit * px;
+    g.fillStyle = `hsla(${rnd() < .2 ? 35 : 215},60%,88%,${big ? rnd(.7, 1) : rnd(.2, .78)})`;
+    const x = rnd(vw) * K, y = rnd(hzCss - 20 / dpr) * K;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // положение и размер луны
+  const wide = vw > vh, R0 = Math.min(vw, vh) * SET.moonSize;
+  const treeTop = view.oy + 80 * view.s, treeLeft = view.ox + (CX - 390) * view.s - view.shift;
+  moonX = vw * (wide ? SET.moonX : SET.moonXPhone);
+  moonY = wide ? vh * SET.moonY : Math.max(R0 * 2, treeTop * SET.moonYPhone);
+  if (wide) moonX = Math.max(R0 * 1.6, Math.min(moonX, treeLeft - R0 * 1.8));   // луна не прячется за кроной
+  const R = R0 * K, mX = moonX * K, mY = moonY * K;
+  const alpha = Math.acos(2 * SET.moonPhase - 1);          // угол солнца для нужной фазы
+  const sunX = Math.sin(alpha), sunZ = Math.cos(alpha);
+
+  // СВЕЧЕНИЕ: считается по точкам, яркость тает постепенно, без видимого края.
+  // Три части: ореол у диска, широкое рассеяние и очень слабый свет на всё небо.
+  const q = Math.max(3, Math.round(3 * px)), gw = Math.ceil(W / q), gh = Math.ceil(H / q);
+  const glow = mk(gw, gh), gg = glow.getContext('2d'), gi = gg.createImageData(gw, gh);
+  const gx = mX + R * .25;                              // свет смещён к освещённой стороне
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    const d = Math.hypot(x * q - gx, y * q - mY) / R;
+    const a = .20 * Math.exp(-Math.max(0, d - .7) / .7) + .11 * Math.exp(-d / 3.6) + .07 * Math.exp(-d / 11);
+    const i = (y * gw + x) * 4;
+    gi.data[i] = 150; gi.data[i+1] = 176; gi.data[i+2] = 224;
+    gi.data[i+3] = clamp(a * SET.moonGlow * 255 + hash(x, y) - .5, 0, 255);   // шум убирает «кольца»
+  }
+  gg.putImageData(gi, 0, 0);
+  g.drawImage(glow, 0, 0, gw * q, gh * q);
+
+  // ДИСК ЛУНЫ: моря, кратеры и мягкая граница тени
+  const D = Math.ceil(R * 2) + 4, m = mk(D, D), mg = m.getContext('2d'), img = mg.createImageData(D, D);
+  for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+    const u = (x - D / 2) / R, v = (y - D / 2) / R, d = Math.hypot(u, v), i = (y * D + x) * 4;
+    const z = Math.sqrt(Math.max(0, 1 - d * d));
+    const sea = clamp((noise(u * 2.3 + 9, v * 2.3 + 4) - .45) * 3, 0, 1);
+    const spot = noise(u * 7, v * 7) - .5 + (noise(u * 17, v * 17) - .5) * .5;
+    let lit = clamp((u * sunX + z * sunZ + .11) / .22, 0, 1);    // граница тени
+    lit = lit * lit * (3 - 2 * lit);
+    const l = (1 - sea * .24 + spot * .16) * (.8 + .2 * z);
+    img.data[i]   = 232 * l * lit + 46 * l * (1 - lit);      // теневая сторона еле видна
+    img.data[i+1] = 234 * l * lit + 54 * l * (1 - lit);
+    img.data[i+2] = 228 * l * lit + 74 * l * (1 - lit);
+    img.data[i+3] = 255 * clamp((1 - d) * R, 0, 1) * (.3 + .7 * lit);
+  }
+  mg.putImageData(img, 0, 0);
+  g.drawImage(m, mX - D / 2, mY - D / 2);
+  g.fillStyle = '#04060a';                      // ниже горизонта - только темнота
+  g.beginPath(); g.moveTo(0, H);
+  for (let x = 0; x <= vw + 12; x += 12) g.lineTo(x * K, (view.oy + (groundY((x - view.ox) / view.s) + 2) * view.s) * K);
+  g.lineTo(W, H); g.fill();
+}
+// СВЕТ КУРСОРА: запоминает, где мышь или палец
+
+const lamp = { x: 0, y: 0, a: 0, on: false };
+function aim(e) { if (!e.isPrimary) return; lamp.x = (e.clientX * DPR - ox) / S; lamp.y = (e.clientY * DPR - oy) / S; lamp.on = true; }
+cv.addEventListener('pointermove', aim);
+cv.addEventListener('pointerdown', aim);
+cv.addEventListener('pointerleave', () => lamp.on = false);
+cv.addEventListener('pointercancel', () => lamp.on = false);
+cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') lamp.on = false; });
+/* ================= 10. КАМЕРА И КАДРЫ ================= */
+const WOOD_N = 1;                  // древесина неподвижна: хватает одного прямоугольника
+let quality = 1, ready = false, sizeKey = '';   // quality снижается сама, если устройство не справляется
+// пересчитывает всё при изменении размера окна или масштаба страницы
+function resize() {
+  const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
+  if (w < 2 || h < 2 || gl.isContextLost()) return;
+  const key = [w, h, window.devicePixelRatio, quality].join();
+  if (key === sizeKey) return;                 // ничего не изменилось: дерево, небо и траву не перестраиваем
+  sizeKey = key;
+  vw = w; vh = h;
+  // чёткость: настоящее разрешение экрана, но не больше SET.maxPixels точек
+  DPR = Math.min(window.devicePixelRatio || 1, coarse ? SET.phoneSharpness : 4, Math.sqrt(SET.maxPixels / (vw * vh))) * Math.sqrt(quality);
+  cv.width = Math.round(vw * DPR); cv.height = Math.round(vh * DPR);
+  // масштаб: дерево целиком по ширине (470..1400) и по высоте (от 80 до земли с запасом)
+  const s = Math.min(vw / 940, vh / (GY + SET.cameraLow - 80)) * SET.zoom;
+  S = s * DPR;
+  // по горизонтали: ставим в SET.treeX, но не даём кроне выйти за экран
+  const lo = -(CX - 390) * s, hi = vw - (CX + 540) * s;
+  view.s = s;
+  view.ox = lo > hi ? (lo + hi) / 2 : clamp(vw * SET.treeX - CX * s, lo, hi);
+  // по вертикали: на высоких экранах землю приподнимаем, чтобы дерево не жалось к краю
+  const s0 = s / SET.zoom;
+  const spare = Math.max(0, vh - (GY + SET.cameraLow - 80) * s0);
+  view.oy = vh - SET.cameraLow * s0 - spare * .16 - GY * s;
+  // на широком экране слева оставляем место для луны
+  if (vw > vh) view.ox = Math.min(Math.max(vw * SET.treeX - CX * s, vw * .2 - 480 * s), vw * .78 - CX * s);
+  view.shift = vw * .06;
+  view.ox += view.shift;
+  ox = view.ox * DPR; oy = view.oy * DPR;
+  const ws = clamp(S, .5, 3);
+  if (!woodTex || Math.abs(ws / woodScale - 1) > .04) {
+    if (woodTex) gl.deleteTexture(woodTex);
+    woodTex = bakeWood(ws); woodScale = ws;
+  }
+  gl.viewport(0, 0, cv.width, cv.height);
+
+  const q = new Float32Array(WOOD_N * WOOD_N * 24);
+  for (let j = 0; j < WOOD_N; j++) for (let i = 0; i < WOOD_N; i++) {
+    const u = i / WOOD_N, v = j / WOOD_N, u2 = (i + 1) / WOOD_N, v2 = (j + 1) / WOOD_N;
+    const x = BX + BW * u, x2 = BX + BW * u2;
+    quad(q, (j * WOOD_N + i) * 24, x, BY + BH * v, x2, x, BY + BH * v2, x2, u, v, u2, v2);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, woodBuf); gl.bufferData(gl.ARRAY_BUFFER, q, gl.STATIC_DRAW);
+  buildSky();
+  buildGrass();
+  for (const pr of [tree, hang, lawn, shaded, cast]) {
+    gl.useProgram(pr.p);
+    gl.uniform4f(pr.m, 2 * S / cv.width, -2 * S / cv.height, 2 * ox / cv.width - 1, 1 - 2 * oy / cv.height);
+    gl.uniform2f(pr.moon, (moonX - view.ox) / s, (moonY - view.oy) / s);
+  }
+  ready = true;
+}
+
+let lastMs = 0, slowSum = 0, slowN = 0, warm = 0;
+// если кадры долго идут медленнее ~28 в секунду, чуть уменьшаем разрешение дерева
+function adapt(gap) {
+  if (gap <= 0 || gap > 200 || ++warm < 60) return;   // пауза или старт - не считаем
+  slowSum += gap;
+  if (++slowN < 90) return;
+  if (slowSum / slowN > 36 && quality > .6) { quality *= .75; resize(); }
+  slowSum = slowN = 0;
+}
+const phoneScreen = coarse && Math.min(screen.width, screen.height) < 700;
+// один кадр анимации: порядок строк = порядок слоёв от дальнего к ближнему
+let drawn = 0;
+let looping = false;
+function run() { if (!looping) { looping = true; requestAnimationFrame(frame); } }
+window.addEventListener('scenewake', run);
+function frame(ms) {
+  // дерево не видно: цикл останавливается полностью, будит его событие scenewake
+  if (drawn > 2 && !window.sceneActive) { looping = false; return; }
+  requestAnimationFrame(frame);
+  if (!ready || gl.isContextLost()) return;
+  drawn++;
+  if (phoneScreen && ms - lastMs < 32) return;   // на телефоне 30 кадров в секунду - бережём батарею
+  adapt(ms - lastMs); lastMs = ms;
+  const t = ms / 1000, dt = clamp(t - prevT, 0, .033);
+  physics(dt); prevT = t;
+  lamp.a += ((lamp.on ? SET.lampPower : 0) - lamp.a) * (1 - Math.pow(.88, dt * 60));   // одинаково на 60 и 120 Гц
+  for (const pr of [lawn, hang, tree, shaded]) { gl.useProgram(pr.p); gl.uniform3f(pr.lamp, lamp.x, lamp.y, lamp.a); }
+  lightFlies(t);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  drawLayer(meshes[0], t);
+  drawGrass(t, grassBuf, grassCount);
+  gl.useProgram(tree.p);
+  gl.uniform1f(tree.time, t);
+  gl.bindTexture(gl.TEXTURE_2D, woodTex);
+  draw(woodBuf, WOOD_N * WOOD_N * 6);
+  gl.useProgram(cast.p);
+  gl.bindTexture(gl.TEXTURE_2D, knightTex.tex); draw(knightShadow, 6);
+  gl.bindTexture(gl.TEXTURE_2D, swordTex); draw(swordShadow, 6);
+  drawLayer(meshes[1], t);
+  gl.useProgram(shaded.p);
+  gl.uniform1f(shaded.time, t); gl.uniform1f(uOwn, 0);
+  gl.bindTexture(gl.TEXTURE_2D, swordTex); draw(swordBuf, 6);
+  gl.bindTexture(gl.TEXTURE_2D, knightTex.tex); draw(knightBuf, 6);
+  gl.uniform1f(uOwn, .3);
+  gl.bindTexture(gl.TEXTURE_2D, eyeTex); draw(knightBuf, 6);
+  drawLayer(meshes[2], t);
+  drawGrass(t, grassFrontBuf, frontCount);
+  gl.useProgram(shaded.p); gl.uniform1f(uOwn, .8); drawFlies(t);
+}
+
+/* ================= РЫЦАРЬ ПОД ИВОЙ ================= */
+// сидит на земле, спиной к стволу, смотрит на луну
+// KNIGHT: dx, dy - сдвиг, size - размер (растёт от точки под спиной)
+const KNIGHT = { dx: 0, dy: 0, size: 1.0 };
+await breathe();
+const knightTex = (() => {
+  const X = 640, Y = 630, W = 200, H = 156, K = 5.12;       // рамка рисунка в координатах сцены
+  const c = mk(1024, 1024), g = c.getContext('2d');
+  g.scale(K, K); g.translate(-X, -Y);
+  g.lineJoin = g.lineCap = 'round';
+  const INK = '#050609';
+  const lin = (x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([t, c]) => gr.addColorStop(t, c)); return gr; };
+  // воронёная сталь: тёмная, с узким бликом и отражённым светом на теневом краю
+  const STEEL = [[0, '#3c4350'], [.14, '#7c8597'], [.27, '#282d37'], [.55, '#11141a'], [.85, '#050609'], [1, '#1c212b']];
+  const FAR = [[0, '#282e39'], [.2, '#424a59'], [.42, '#14171e'], [.82, '#040507'], [1, '#0e1116']];
+  const fill = (f, w = .55) => {                            // мягкая тень под деталью даёт глубину
+    g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.5 * K; g.shadowOffsetX = .8 * K; g.shadowOffsetY = 1.2 * K;
+    g.fillStyle = f; g.fill(); g.restore(); g.strokeStyle = INK; g.lineWidth = w; g.stroke();
+  };
+  const path = d => new Path2D(d);
+  const shape = (d, f, w = .55) => { const q = path(d); g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 2.5 * K; g.shadowOffsetY = 1.2 * K; g.fillStyle = f; g.fill(q); g.restore(); g.strokeStyle = INK; g.lineWidth = w; g.stroke(q); };
+  const stroke = (d, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(path(d)); };
+  const dot = (x, y, r = .75) => { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r + .35, 0, 7); g.fill(); g.fillStyle = '#5d6678'; g.beginPath(); g.arc(x - .2, y - .2, r * .65, 0, 7); g.fill(); };
+  // деталь доспеха по форме конечности: мышечный изгиб, ребро и заклёпки
+  function plate(x0, y0, r0, x1, y1, r1, dim) {
+    const a = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+    const side = (Math.cos(a + 1.5708) + Math.sin(a + 1.5708) * 1.6 > 0) ? -1 : 1;   // где свет
+    g.save(); g.translate(x0, y0); g.rotate(a); g.scale(1, side);
+    const m = Math.max(r0, r1) * 1.13;
+    g.beginPath(); g.moveTo(0, r0);
+    g.quadraticCurveTo(len * .35, m * 1.05, len, r1);
+    g.quadraticCurveTo(len + r1 * .7, 0, len, -r1);
+    g.quadraticCurveTo(len * .35, -m, 0, -r0);
+    g.quadraticCurveTo(-r0 * .7, 0, 0, r0);
+    fill(lin(0, m, 0, -m, dim ? FAR : STEEL));
+    stroke(`M1 ${r0 * .2}Q${len * .4} ${m * .38} ${len - 1} ${r1 * .2}`, dim ? 'rgba(170,184,208,.3)' : 'rgba(225,235,255,.55)', .6);
+    for (const [t, r] of [[.13, r0], [.86, r1]]) {
+      const x = len * t;
+      stroke(`M${x} ${r}Q${x + 2.5} 0 ${x} ${-r}`, INK, .9);
+      stroke(`M${x + .9} ${r}Q${x + 3.4} 0 ${x + .9} ${-r}`, 'rgba(190,202,224,.35)', .45);
+      dot(x - 1.4, r * .55, .6);
+    }
+    g.restore();
+  }
+  function cop(x, y, r, dim) {                              // наколенник и налокотник с крылом
+    g.beginPath(); g.ellipse(x + r * .55, y + r * .45, r * .75, r * .55, .7, 0, 7); fill(dim ? '#151920' : '#2b313d');
+    g.beginPath(); g.arc(x, y, r, 0, 7);
+    const gr = g.createRadialGradient(x - r * .4, y - r * .5, 0, x, y, r * 1.15);
+    gr.addColorStop(0, dim ? '#485063' : '#828c9f'); gr.addColorStop(.35, dim ? '#1a1e26' : '#272d38'); gr.addColorStop(1, '#0a0c11');
+    fill(gr);
+    stroke(`M${x - r * .75} ${y + r * .2}Q${x} ${y - r * .25} ${x + r * .75} ${y + r * .1}`, 'rgba(200,212,235,.45)', .6);
+    dot(x, y + r * .42);
+  }
+  // кольчуга: ряды переплетённых колец
+  function mail(d, x0, y0, x1, y1) {
+    const q = path(d); g.fillStyle = '#12151b'; g.fill(q); g.save(); g.clip(q);
+    for (let y = y0, row = 0; y < y1; y += 1.7, row++) for (let x = x0 + row % 2 * 1.2; x < x1; x += 2.4) {
+      g.beginPath(); g.arc(x, y, 1.15, .2, 2.9); g.strokeStyle = hash(x, y) > .7 ? '#8a95a8' : '#4b5363'; g.lineWidth = .55; g.stroke();
+    }
+    g.fillStyle = lin(x0, y0, x1, y1, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.65)']]); g.fill(q); g.restore();
+  }
+  // латная обувь из пластин
+  function boot(d, lames) { shape(d, lin(660, 748, 690, 774, STEEL)); lames.forEach(l => { stroke(l, INK, .8); }); }
+  // латная перчатка: крага, ладонь, четыре пальца из трёх фаланг и большой палец
+  function glove(x, y, a) {
+    const line = (pts, col, w) => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); };
+    g.save(); g.translate(x, y); g.rotate(a);
+    const finger = (pts, w) => {
+      for (let n = 0; n < 3; n++) {
+        const [ax, ay] = pts[n], [bx, by] = pts[n + 1], ww = w * (1 - n * .13);
+        line([[ax, ay], [bx, by]], INK, ww + .65);
+        line([[ax, ay], [bx, by]], ['#444c5b', '#373e4b', '#2a303b'][n], ww);
+        line([[ax, ay - ww * .25], [bx, by - ww * .25]], 'rgba(175,190,220,.6)', .35);
+        dot(ax, ay, .42);
+      }
+    };
+    shape('M9-6L1.5-4.2L1.5 4.2L9 6Q10.5 0 9-6Z', lin(0, -6, 0, 6, STEEL));                 // крага
+    stroke('M7.2-5.5Q8.6 0 7.2 5.5', '#6a5a3a', .7);
+    shape('M2-4.4Q-3-6-5-4.8L-5 4.6Q-2 5.4 2 4.4Z', lin(0, -6, 0, 6, STEEL));               // ладонь
+    [[-3.6, 6.2], [-1.2, 7.6], [1.2, 7.2], [3.6, 5.4]].forEach(([fy, l]) =>
+      finger([[-4.6, fy], [-4.6 - l * .42, fy * 1.18], [-4.6 - l * .74, fy * 1.3], [-4.6 - l, fy * 1.34]], 1.75));
+    finger([[0, 4], [-2.4, 6.8], [-4.8, 7.9], [-6.8, 8.3]], 2);                             // большой палец
+    g.restore();
+  }
+
+  // кисть по анатомии: запястье 25°, пясть, затем три фаланги, каждая изгибается чуть сильнее
+  function relaxedHand(wx, wy) {
+    const step = ([x, y], deg, l) => [x - Math.cos(deg * Math.PI / 180) * l, y + Math.sin(deg * Math.PI / 180) * l];
+    const seg = (a, b, w, col) => {
+      g.lineCap = 'round';
+      for (const [c, ww, dy] of [[INK, w + .6, 0], [col, w, 0], ['rgba(170,185,212,.5)', .35, -w * .27]]) {
+        g.beginPath(); g.moveTo(a[0], a[1] + dy); g.lineTo(b[0], b[1] + dy); g.strokeStyle = c; g.lineWidth = ww; g.stroke();
+      }
+    };
+    const w0 = [wx, wy], knuckle = step(w0, 25, 8);
+    // большой палец: ниже ладони, короче, две фаланги
+    const t1 = step([wx - 1.5, wy + 2.5], 52, 4.5), t2 = step(t1, 66, 3.6), t3 = step(t2, 80, 2.8);
+    // мизинец, безымянный, средний, указательный - от дальнего к ближнему
+    [[2.8, -1.3, .78, 10], [1.6, -.8, .93, 5], [.2, -.2, 1, 0], [-1.3, .7, .92, -5]].forEach(([dx, dy, len, curl], n) => {
+      const a = [knuckle[0] + dx, knuckle[1] + dy], b = step(a, 46 + curl, 4.6 * len), c = step(b, 68 + curl, 3.4 * len), d = step(c, 86 + curl, 2.7 * len);
+      const col = ['#232833', '#2b313d', '#343b49', '#3e4656'][n];
+      seg(a, b, 2.2, col); seg(b, c, 1.85, col); seg(c, d, 1.5, col); dot(a[0], a[1], .45); dot(b[0], b[1], .3);
+    });
+    shape(`M${wx + 1} ${wy - 3.6}Q${wx - 4} ${wy - 3.8} ${knuckle[0] - 1} ${knuckle[1] - 1.6}L${knuckle[0] + 2.2} ${knuckle[1] + 1.8}Q${wx - 1} ${wy + 4.8} ${wx + 1.5} ${wy + 3.4}Z`, lin(wx - 3, wy - 4, wx - 1, wy + 5, STEEL), .5);
+    seg([wx - 1.5, wy + 2.5], t1, 2.8, '#303745'); seg(t1, t2, 2.2, '#3a4251'); seg(t2, t3, 1.7, '#3a4251');
+    stroke(`M${wx + 1.5} ${wy - 3.8}Q${wx + 3} ${wy} ${wx + 1.5} ${wy + 3.8}`, '#75633c', .9);
+  }
+
+  g.save(); g.translate(742, 773); g.scale(1, .11);          // тень на земле
+  const sh = g.createRadialGradient(0, 0, 0, 0, 0, 95);
+  sh.addColorStop(0, 'rgba(0,0,0,.9)'); sh.addColorStop(.6, 'rgba(0,0,0,.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sh; g.beginPath(); g.arc(0, 0, 95, 0, 7); g.fill(); g.restore();
+
+  // плащ с тяжёлыми складками
+  shape('M790 686C815 691 806 725 813 744C818 760 828 766 838 773Q826 771 819 776Q810 771 800 776Q786 771 764 775C774 748 773 710 790 686Z', lin(772, 705, 832, 772, [[0, '#2c1b20'], [.5, '#3b222a'], [1, '#0d0709']]));
+  for (const d of ['M800 695C806 718 795 746 806 772', 'M795 712C793 734 786 755 781 772', 'M806 738C808 755 818 764 830 771']) { stroke(d, 'rgba(0,0,0,.7)', 3); g.save(); g.translate(-2.4, 0); stroke(d, 'rgba(150,100,112,.35)', 1); g.restore(); }
+
+  // дальняя (правая) нога, согнута
+  plate(774, 752, 10, 730, 713, 7.5, true);
+  plate(729, 715, 7, 712, 761, 4.6, true);
+  shape('M716 759L708 758Q700 765 691 768Q689 773 697 773L717 771Z', lin(695, 758, 712, 774, FAR));
+  cop(730, 712, 8.5, true);
+
+  plate(784, 705, 6.5, 751, 701.5, 5);                      // правая рука вытянута поверх колена
+  plate(751, 701.5, 5.2, 718, 699, 3.6);
+  cop(751, 701.5, 5.6);
+  relaxedHand(718, 699.5);                                   // расслабленная кисть: изгиб нарастает к кончикам
+
+  mail('M763 737L797 734Q801 752 800 767Q788 776 771 771L755 765Z', 754, 734, 802, 776);
+  // набедренные пластины
+  for (let i = 0; i < 3; i++) shape(`M${767 - i * 2.5} ${740 + i * 5}Q${780 - i * 2} ${746 + i * 5} ${793 - i} ${741 + i * 5}l1 6Q${779 - i * 2} ${755 + i * 5} ${764 - i * 2.5} ${747 + i * 5}Z`, lin(766, 740, 796, 764, STEEL));
+
+  // кираса с ребром жёсткости
+  shape('M784 691C773 695 761 708 762 721Q763 728 768 731L767 743Q779 749 793 745C795 730 810 716 805 696Q796 686 784 691Z', lin(761, 700, 807, 735, STEEL), .7);
+  stroke('M782 694C771 707 768 722 773 744', 'rgba(228,237,255,.75)', .8);
+  stroke('M784 694C774 708 771 722 776 744', 'rgba(0,0,0,.6)', 1.4);
+  stroke('M764 725Q776 735 797 730', INK, .9);
+  shape('M766 741Q779 748 794 743L793 750Q779 755 765 748Z', '#24170f');
+  g.strokeStyle = '#8d7a4c'; g.lineWidth = 1.2; g.strokeRect(771, 744.5, 5.5, 5);
+  for (const [x, y] of [[798, 699], [795, 722], [767, 720]]) dot(x, y);
+
+  // ближняя (левая) нога, прямая
+  plate(772, 759, 11, 723, 764, 7.8);
+  plate(723, 764, 7.6, 678, 768, 4.6);
+  boot('M682 762Q673 762 668 756L660 743Q657 753 663 764Q668 775 678 773L683 772Z', ['M674 763L671 773', 'M668 757L662 764', 'M664 750L660 755']);
+  cop(723, 763, 8.6);
+
+  mail('M778 683L798 678L808 699Q795 707 779 701Z', 776, 678, 810, 708);   // бармица
+
+  // топфхельм: плоский верх, крестовая накладка, прорези; повёрнут к луне
+  g.save(); g.translate(794, 667); g.rotate(.52);
+  shape('M-12-17Q0-20.5 11-17Q16-5 13.5 11Q6 16-3 16.5L-13 13Q-15.5 5-14.8-3Z', lin(-15, -12, 15, 8, [[0, '#4a5262'], [.12, '#8a94a7'], [.28, '#343b48'], [.6, '#151920'], [.86, '#06070a'], [1, '#232a36']]), .7);
+  g.beginPath(); g.ellipse(-.5, -17.4, 11.6, 2.4, 0, 0, 7); fill(lin(-12, -20, 10, -15, [[0, '#687284'], [1, '#0b0d12']]), .5);
+  stroke('M-12.4-17Q-16-3-13.2 13', '#2d3440', 2.6); stroke('M-13-16Q-16.4-3-13.8 12', 'rgba(190,204,230,.7)', .5);   // переднее ребро
+  stroke('M-15-3.6Q-6-2.6 7-3.6', INK, 4.4); stroke('M-15-3.6Q-6-2.6 7-3.6', '#2b313d', 3);
+  stroke('M-15-3.2L-3-2.4', '#000', 1.5);                                                                              // смотровая щель
+  stroke('M2-19Q6-2 3 16', INK, .8); stroke('M3-19Q7-2 4 16', 'rgba(150,165,190,.3)', .4);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { g.fillStyle = '#000'; g.beginPath(); g.arc(-10.5 + j * 3 + i % 2, 3 + i * 3.2, .7, 0, 7); g.fill(); }
+  for (const [x, y] of [[-10, -12], [6, -12], [8, -3.4], [9, 9], [-5, 13]]) dot(x, y, .55);
+  g.restore();
+
+  // ближняя рука и многослойный наплечник
+  plate(793, 708, 7.2, 804, 735, 5.6);      // левая рука согнута, кисть на бедре
+  plate(804, 735, 5.8, 773, 745, 4.2);
+  glove(766, 746.5, -.22);
+  cop(804, 735, 6.5);
+  for (let i = 2; i >= 0; i--) { g.beginPath(); g.ellipse(794 - i * 2, 703 + i * 6.5, 12.5 - i * 1.6, 8.5 - i, -.4, 0, 7); fill(lin(785, 695 + i * 6, 803, 712 + i * 6, STEEL)); }
+  stroke('M785 702Q792 694 803 697', 'rgba(228,237,255,.8)', .9); dot(801, 704);
+
+  // ремни с пряжками
+  const strap = (d, bx, by) => {
+    stroke(d, INK, 3.4); stroke(d, '#2b1c12', 2.4); stroke(d, 'rgba(150,112,78,.4)', .4);
+    g.strokeStyle = '#8d7a4c'; g.lineWidth = .8; g.strokeRect(bx - 1.6, by - 1.8, 3.2, 3.6);
+  };
+  strap('M740 755Q736 764 740 773', 738.2, 764);
+  strap('M699 760Q696 767 699 773', 697.5, 767);
+  strap('M721 732Q727 737 734 735', 727, 736);
+  // подвижные пластины у коленей
+  for (const [x, y, a] of [[723, 763, .08], [730, 712, 1]]) {
+    g.save(); g.translate(x, y); g.rotate(a);
+    for (const k of [-1, 1]) for (let n = 0; n < 2; n++) {
+      const d = `M${k * (9 + n * 3.2)}-7Q${k * (11.5 + n * 3.2)} 0 ${k * (9 + n * 3.2)} 7`;
+      stroke(d, INK, 1); g.save(); g.translate(-.8, 0); stroke(d, 'rgba(165,180,208,.45)', .45); g.restore();
+    }
+    g.restore();
+  }
+  // латунная кромка и заклёпки кирасы, гравировка
+  stroke('M785 693C774 697 764 709 763.5 721', '#75633c', 1.1);
+  stroke('M766 739Q778 745 793 741', '#75633c', 1);
+  for (const [x, y] of [[768, 712], [774, 701], [770, 737], [779, 740], [788, 740], [796, 710]]) dot(x, y, .5);
+  stroke('M787 718q5 3 2 9q-3 4-6 1q-1-3 2-3M789 727q4 5 1 9', 'rgba(150,132,90,.65)', .5);
+
+  // фактура кованого металла: следы молота, раковины, ржавчина, потёртости
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 700; i++) {
+    const x = 656 + hash(i, 51) * 184, y = 645 + hash(i, 53) * 132, r = 1 + hash(i, 57) * 2.4;
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(160,175,200,.2)'; g.lineWidth = .35; g.beginPath(); g.arc(x, y, r, 3.3, 4.9); g.stroke();
+  }
+  for (let i = 0; i < 1400; i++) {
+    g.fillStyle = hash(i, 61) > .7 ? 'rgba(122,72,40,.3)' : 'rgba(0,0,0,.45)';
+    g.beginPath(); g.arc(656 + hash(i, 63) * 184, 690 + hash(i, 67) * hash(i, 69) * 88, .25 + hash(i, 71) * .6, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 5200; i++) {
+    g.fillStyle = hash(i, 23) > .5 ? 'rgba(190,200,220,.13)' : 'rgba(0,0,0,.28)';
+    g.fillRect(656 + hash(i, 13) * 184, 645 + hash(i, 17) * 132, .5 + hash(i, 19) * .7, .5);
+  }
+  for (let i = 0; i < 130; i++) {
+    const x = 660 + hash(i, 31) * 150, y = 650 + hash(i, 37) * 120;
+    stroke(`M${x} ${y}l${(hash(i, 41) - .5) * 9} ${(hash(i, 43) - .3) * 3}`, 'rgba(200,212,235,.22)', .3);
+  }
+  g.restore();
+
+  const rim = mk(c.width, c.height), r = rim.getContext('2d');
+  r.drawImage(c, 0, 0);
+  r.globalCompositeOperation = 'destination-out'; r.drawImage(c, .9 * K, 1.3 * K);
+  r.globalCompositeOperation = 'source-in'; r.fillStyle = '#a9bddf'; r.fillRect(0, 0, c.width, c.height);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .5; g.drawImage(rim, 0, 0); g.restore();
+  return { tex: texture(c, true), X, Y, W, H };
+})();
+await breathe();
+const eyeTex = (() => {
+  const t = knightTex, K = 5.12, c = mk(1024, 1024), g = c.getContext('2d');
+  g.scale(K, K); g.translate(794 - t.X, 705 - t.Y);
+  const disc = (r, f, y = 0) => { g.fillStyle = f; g.beginPath(); g.arc(0, y, r, 0, 7); g.fill(); };
+  g.shadowColor = 'rgba(150,0,10,.8)'; g.shadowBlur = 3 * K;
+  disc(7, '#141117'); g.shadowBlur = 0;
+  g.strokeStyle = '#59505a'; g.lineWidth = .9; g.stroke();                       // оправа
+  const ball = g.createRadialGradient(-2, -2.2, .5, 0, 0, 5.8);
+  ball.addColorStop(0, '#a3333a'); ball.addColorStop(.6, '#63121a'); ball.addColorStop(1, '#230407');
+  disc(5.6, ball);
+  g.strokeStyle = 'rgba(25,0,3,.75)'; g.lineWidth = .35;                          // прожилки
+  for (let i = 0; i < 9; i++) { const a = i * .7 + .2; g.beginPath(); g.moveTo(Math.cos(a) * 5.4, Math.sin(a) * 5.4); g.quadraticCurveTo(Math.cos(a + .35) * 3.8, Math.sin(a + .35) * 3.8, Math.cos(a) * 2.6, Math.sin(a) * 2.6); g.stroke(); }
+  disc(2.8, '#2b0307'); disc(2.2, '#c0222a');
+  g.fillStyle = '#0b0000'; g.beginPath(); g.ellipse(0, 0, .75, 2, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,215,215,.8)'; g.beginPath(); g.arc(-1.7, -1.9, .8, 0, 7); g.fill();
+  return texture(c, true);
+})();
+// под кроной темнее: сверху гуще, плюс подвижные пятна тени от листьев; own - собственный цвет (значок, бабочки)
+const shaded = program(
+  'attribute vec2 p,q;uniform vec4 m;varying vec2 v,w;void main(){v=q;w=p;gl_Position=vec4(p*m.xy+m.zw,0.,1.);}',
+  'uniform sampler2D s;uniform float time,own;varying vec2 v,w;' + LIGHT +
+  'void main(){vec4 t=texture2D(s,v);' +
+  'float deep=mix(.5,.9,smoothstep(645.,775.,w.y))*mix(1.,.72,smoothstep(690.,825.,w.x));' +
+  'float leaf=sin(w.x*.11+sin(w.y*.07+time*.8)*2.)*sin(w.y*.13-w.x*.04+time*.55);' +
+  'deep*=.86+.2*smoothstep(-.2,.7,leaf);' +
+  'vec3 c=night(t.rgb,w)*mix(deep,1.,own)+t.rgb*own*.5;gl_FragColor=vec4(c,t.a);}', ['p', 'q']);
+const uOwn = gl.getUniformLocation(shaded.p, 'own');
+/* ================= СВЕТЛЯЧКИ ================= */
+const flyTex = (() => {
+  const c = mk(64, 64), g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);      // еле заметное зелёное свечение
+  gr.addColorStop(0, 'rgba(205,255,170,.9)'); gr.addColorStop(.07, 'rgba(160,235,120,.55)');
+  gr.addColorStop(.25, 'rgba(90,200,90,.13)'); gr.addColorStop(1, 'rgba(60,170,70,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return texture(c, true);
+})();
+const flyBuf = gl.createBuffer(), flyQuad = new Float32Array(24);
+// x, y - центр полёта; r - размер свечения
+const FLIES = [{ x: 728, y: 660, r: 10, f: 0 }, { x: 770, y: 632, r: 8, f: 2.4 }];
+const flyAt = (b, t) => ({
+  x: b.x + Math.sin(t * .35 + b.f) * 14 + Math.sin(t * .9 + b.f * 3) * 5,
+  y: b.y + Math.sin(t * .5 + b.f * 2) * 8 + Math.sin(t * 1.4 + b.f) * 3,
+  k: .85 + .15 * Math.sin(t * 1.6 + b.f * 2)            // медленное мерцание
+});
+// передаёт положение светлячков всем объектам сцены; 0.8 - сила отсвета
+const flyLoc = [lawn, hang, tree, shaded].map(pr => ({ p: pr.p, fa: gl.getUniformLocation(pr.p, 'fa'), fb: gl.getUniformLocation(pr.p, 'fb') }));
+function lightFlies(t) {
+  const [a, b] = FLIES.map(f => flyAt(f, t));
+  for (const pr of flyLoc) {
+    gl.useProgram(pr.p);
+    gl.uniform3f(pr.fa, a.x, a.y, .8 * a.k);
+    gl.uniform3f(pr.fb, b.x, b.y, .66 * b.k);
+  }
+}
+function drawFlies(t) {
+  gl.bindTexture(gl.TEXTURE_2D, flyTex);
+  FLIES.forEach(b => {
+    const { x, y, k } = flyAt(b, t), r = b.r * k;
+    quad(flyQuad, 0, x - r, y - r, x + r, x - r, y + r, x + r, 0, 0, 1, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, flyBuf); gl.bufferData(gl.ARRAY_BUFFER, flyQuad, gl.DYNAMIC_DRAW);
+    draw(flyBuf, 6);
+  });
+}
+// силуэт рыцаря лежит во втором текстурном блоке - его читает шейдер ствола
+gl.useProgram(tree.p);
+gl.uniform1i(gl.getUniformLocation(tree.p, 'k'), 1);
+gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, knightTex.tex); gl.activeTexture(gl.TEXTURE0);
+// ТЕНИ НА ЗЕМЛЕ: тот же силуэт, положенный на траву в сторону от луны, дальний край бледнее
+const cast = program(
+  'attribute vec2 p,q;uniform vec4 m;varying vec2 v;void main(){v=q;gl_Position=vec4(p*m.xy+m.zw,0.,1.);}',
+  'uniform sampler2D s;varying vec2 v;void main(){float a=(texture2D(s,v,2.).a+texture2D(s,v+vec2(.012,0.),3.).a)*.5;' +
+  'gl_FragColor=vec4(0.,0.,0.,a*mix(.25,.75,v.y));}', ['p', 'q']);
+const knightShadow = gl.createBuffer(), swordShadow = gl.createBuffer();
+(() => {
+  const put = (buf, x, w, shift, v1) => {
+    const q = new Float32Array(24);
+    quad(q, 0, x + shift, 755, x + w + shift, x, 779, x + w, 0, 0, 1, v1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, q, gl.STATIC_DRAW);
+  };
+  put(knightShadow, 640, 200, 130, .715);
+  put(swordShadow, 614, 40, 145, .96);   // 614 = SWORD.x - 20
+})();
+const knightBuf = gl.createBuffer();
+(() => {
+  const k = KNIGHT, q = new Float32Array(24), t = knightTex;
+  const x = v => 800 + (v - 800) * k.size + k.dx, y = v => 773 + (v - 773) * k.size + k.dy;
+  quad(q, 0, x(t.X), y(t.Y), x(t.X + t.W), x(t.X), y(t.Y + t.H), x(t.X + t.W), 0, 0, 1, t.H * 5.12 / 1024);
+  gl.bindBuffer(gl.ARRAY_BUFFER, knightBuf); gl.bufferData(gl.ARRAY_BUFFER, q, gl.STATIC_DRAW);
+})();
+
+/* ================= МЕЧ ================= */
+// SWORD: x - где воткнут, y - уровень земли, tilt - наклон (радианы)
+const SWORD = { x: 634, y: 774, tilt: -.05 };
+await breathe();
+const swordTex = (() => {
+  const K = 6.4, c = mk(256, 1024), g = c.getContext('2d');
+  g.scale(K, K); g.translate(20, 154); g.rotate(SWORD.tilt);      // (0,0) - точка в земле
+  const lin = (x0, x1, st) => { const gr = g.createLinearGradient(x0, 0, x1, 0); st.forEach((c, i) => gr.addColorStop(i / (st.length - 1), c)); return gr; };
+  const part = (d, f) => { const q = new Path2D(d); g.fillStyle = f; g.fill(q); g.strokeStyle = '#000'; g.lineWidth = .6; g.stroke(q); };
+  const line = (d, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(new Path2D(d)); };
+  part('M-5.5-100L5.5-100L4.2-6L2.5 1L-2.5 1L-4.2-6Z', lin(-5.5, 5.5, ['#59606d', '#1a1d24', '#3b414d', '#08090c', '#22262f']));   // клинок
+  line('M-5-99L-3.8-6', 'rgba(190,202,224,.75)', .55);
+  line('M0-99L0-30', '#000', 1.5); line('M.9-98L.9-32', 'rgba(150,162,185,.45)', .45);                                             // дол
+  part('M-17-104Q-9-102 0-105Q9-102 17-104L18-98Q9-97 0-99Q-9-97-18-98Z', lin(-18, 18, ['#4a505d', '#14161c', '#08090c']));         // крестовина
+  part('M-3-129L3-129L3.2-105L-3.2-105Z', lin(-3, 3, ['#332c2a', '#15100f', '#070505']));                                          // рукоять
+  for (let y = -126; y < -106; y += 3.4) line(`M-3 ${y}L3 ${y + 2}`, '#5a4c45', .6);
+  g.beginPath(); g.arc(0, -135.5, 7, 0, 7); g.fillStyle = lin(-7, 7, ['#5c6371', '#191c23', '#07080a']); g.fill(); g.strokeStyle = '#000'; g.stroke();
+  line('M0-140.5V-130.5M-5-135.5H5', '#8b1a20', 2.2);                                                                              // крест тамплиеров
+  // гравировка, зазубрины, царапины
+  part('M-4.6-99L4.6-99L4.4-86L0-80L-4.4-86Z', lin(-5, 5, ['#4a515e', '#111318', '#2b303a']));
+  line('M0-97L-2.6-92L0-87L2.6-92ZM0-87V-82', '#8d7a4c', .5);
+  for (let y = -76; y < -36; y += 5) line(`M-1.7 ${y}l3.4 1.4l-3.4 1.6M1.7 ${y}v3`, 'rgba(150,132,90,.7)', .4);
+  for (let i = 0; i < 90; i++) { const x = -4 + hash(i, 81) * 8, y = -96 + hash(i, 83) * 90; line(`M${x} ${y}l${hash(i, 85) * 1.6 - .8} ${hash(i, 87) * 4}`, hash(i, 89) > .5 ? 'rgba(180,192,215,.3)' : 'rgba(0,0,0,.6)', .25); }
+  for (const y of [-71, -52, -33, -19]) part(`M-5 ${y}l1.4 1.2l-1.3 1.6Z`, '#000');
+  // кольца рукояти, шишки крестовины, камень в навершии
+  for (const y of [-129.5, -117, -106.5]) part(`M-3.8 ${y - 1.3}h7.6v2.6h-7.6Z`, lin(-4, 4, ['#8d7a4c', '#3a3120', '#171309']));
+  for (let y = -127; y < -107; y += 3.4) line(`M3 ${y}L-3 ${y + 2}`, '#2c2320', .5);
+  for (const x of [-18, 18]) { g.beginPath(); g.arc(x, -100.5, 2.6, 0, 7); g.fillStyle = '#20242c'; g.fill(); line(`M${x - 1.6} -101.5l1.2-1`, '#8a94a8', .6); }
+  line('M-15-102.5Q-8-101 0-103.5Q8-101 15-102.5', 'rgba(190,202,224,.55)', .45);
+  g.beginPath(); g.arc(0, -135.5, 5.2, 0, 7); g.strokeStyle = '#8d7a4c'; g.lineWidth = .6; g.stroke();
+  g.beginPath(); g.arc(0, -135.5, 1.7, 0, 7); g.fillStyle = '#a5141d'; g.fill();
+  for (let i = 0; i < 14; i++) line(`M${(i - 7) * 1.3} 2Q${(i - 7) * 1.5} -3 ${(i - 7) * 1.9} ${-3 - hash(i, 2) * 6}`, '#233a1c', .9);
+  return texture(c, true);
+})();
+const swordBuf = gl.createBuffer();
+(() => {
+  const q = new Float32Array(24), x0 = SWORD.x - 20, y0 = SWORD.y - 154;
+  quad(q, 0, x0, y0, x0 + 40, x0, y0 + 160, x0 + 40, 0, 0, 1, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, swordBuf); gl.bufferData(gl.ARRAY_BUFFER, q, gl.STATIC_DRAW);
+})();
+
+let timer, skyTimer;
+const later = () => { clearTimeout(timer); timer = setTimeout(resize, 150); };
+window.addEventListener('resize', later);
+// увеличение щипком меняет только небо
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { clearTimeout(skyTimer); skyTimer = setTimeout(() => ready && buildSky(), 200); });
+// окно перенесли на экран с другой плотностью пикселей
+(function watchDPR() {
+  const mq = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+  if (mq.addEventListener) mq.addEventListener('change', () => { later(); watchDPR(); }, { once: true });
+})();
+// видеокарта «сбросилась» (бывает на телефонах после сна) - перезагружаем страницу
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; });
+cv.addEventListener('webglcontextrestored', () => location.reload());
+await breathe();
+resize();
+run();
+}
+// сцена строится после первой отрисовки, чтобы глаз появлялся сразу
+requestAnimationFrame(() => setTimeout(startScene, 30));
 </script>
 
 </body>
