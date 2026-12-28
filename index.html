@@ -3,22 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сайты, Telegram-боты и Mini Apps на заказ | Custom Web &amp; Telegram Development</title>
-<meta name="description" content="Разработка сайтов на заказ под ключ, доработка и правки сайтов, Telegram Mini Apps, Telegram-боты и презентации под ключ. Custom website development, Telegram bots, Telegram Mini Apps and turnkey presentations.">
-<meta name="keywords" content="разработка сайтов на заказ, создание сайта под ключ, доработка сайта, правки существующего сайта, разработка Telegram Mini Apps, телеграм мини-приложения, создание Telegram-ботов, телеграм бот на заказ, презентации под ключ, custom website development, turnkey website, website fixes and improvements, Telegram Mini App development, Telegram bot development, turnkey presentation design">
+<title>Serious Company (DPG): сайты и Telegram-боты на заказ</title>
+<meta name="description" content="Serious Company (DPG): разработка сайтов под ключ, доработка сайтов, Telegram-боты, Mini Apps и презентации на заказ. Портфолио проектов и контакты студии.">
+<link rel="canonical" href="https://serious-company.site/">
+<meta property="og:url" content="https://serious-company.site/">
+<meta property="og:site_name" content="Serious Company">
+<meta name="keywords" content="Serious Company, DPG, студия разработки, разработка сайтов на заказ, создание сайта под ключ, доработка сайта, Telegram-боты на заказ, разработка Telegram Mini Apps, презентации под ключ, интерактивный сайт, веб-разработка с анимацией, 3D-анимация на сайте, анимированный 3D-глаз, глаз следит за курсором, анимированное дерево на сайте, ива, рыцарь и корни, веб-графика на canvas, портфолио веб-разработчика, custom website development, Telegram bot development, interactive website, web animation, 3D eye animation, animated tree website">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="author" content="DPG">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Сайты, Telegram-боты и Mini Apps на заказ | Custom Web &amp; Telegram Development">
-<meta property="og:description" content="Сайты под ключ, правки сайтов, Telegram Mini Apps, боты и презентации. Custom websites, Telegram Mini Apps, bots and presentations.">
+<meta property="og:title" content="Serious Company (DPG): сайты и Telegram-боты на заказ">
+<meta property="og:description" content="Serious Company (DPG): разработка сайтов под ключ, доработка сайтов, Telegram-боты, Mini Apps и презентации на заказ. Портфолио проектов и контакты студии.">
 <meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Serious Company","alternateName":"DPG","url":"https://serious-company.site/"}
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  "name": "DPG",
+  "@id": "https://serious-company.site/#organization",
+  "knowsAbout": ["веб-разработка", "Telegram-боты", "Telegram Mini Apps", "веб-анимация", "интерактивная 3D-графика", "веб-графика на canvas"],
+  "name": "Serious Company",
+  "alternateName": ["DPG", "Serious Company (DPG)"],
+  "url": "https://serious-company.site/",
   "description": "Разработка сайтов на заказ, доработка сайтов, Telegram Mini Apps, Telegram-боты, презентации под ключ. Custom website development, Telegram Mini Apps, Telegram bots, turnkey presentations.",
   "serviceType": [
     "Разработка сайтов на заказ", "Создание сайта под ключ", "Доработка и правки существующих сайтов",
@@ -491,14 +501,21 @@
   body.on-tree #p-projects.open { transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.9s ease 0.6s; }
   /* полёт камеры и листание проектов намеренно идут и при «уменьшении движения» (решение владельца сайта) */
   @media (prefers-reduced-motion: reduce) { .screen { transition-duration: 0.01s; } }
+  #p-projects .services { padding-left: 1.2em; }
+  #p-projects .project-actions .project-link { margin: 0 .4rem .5rem 0; }
+  /* еле заметное название студии сверху по центру; клики проходят сквозь него */
+  .brand-mark { position: fixed; z-index: 4; top: calc(12px + env(safe-area-inset-top, 0px)); left: 0; right: 0; text-align: center; pointer-events: none;
+    font: 400 12px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.4em; text-indent: 0.4em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); mix-blend-mode: difference; }
+  /* тёмный ореол под надписью: чтобы инверсия читалась и на серой листве */
+  .brand-mark.brand-halo { mix-blend-mode: normal; color: transparent; text-shadow: 0 0 4px #000, 0 0 6px #000, 0 0 10px rgba(0, 0, 0, 0.9); }
 </style>
 </head>
 <body>
 
 <!-- Текст для поисковых систем (RU + EN): виден скринридерам, на экране скрыт -->
 <header class="sr-only">
-  <h1>Разработка сайтов, Telegram-ботов и Mini Apps на заказ</h1>
-  <p>Портфолио разработчика. Услуги:</p>
+  <h1>Serious Company (DPG) — студия разработки сайтов, Telegram-ботов и Mini Apps</h1>
+  <p>Портфолио студии Serious Company (DPG). Услуги:</p>
   <ul>
     <li>Разработка сайтов на заказ, создание сайта под ключ</li>
     <li>Доработка и правки существующих сайтов</li>
@@ -508,7 +525,7 @@
   </ul>
   <div lang="en">
     <h2>Custom website, Telegram Mini App and Telegram bot development</h2>
-    <p>Developer portfolio. Services:</p>
+    <p>Serious Company (DPG) studio portfolio. Services:</p>
     <ul>
       <li>Custom website development, turnkey website creation</li>
       <li>Fixes and improvements for existing websites</li>
@@ -525,7 +542,7 @@
 <!-- width - размер глаза, data-iris - цвет радужки -->
 <canvas class="eye3d" data-iris="#b3121b"
         style="width:600px; max-width:95vw; aspect-ratio:1; display:block"
-        role="img" aria-label="Глаз, который следит за курсором"></canvas>
+        role="img" aria-label="Интерактивный 3D-глаз следит за курсором: веб-анимация на сайте студии разработки Serious Company"></canvas>
 <div class="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </div>
 
@@ -886,7 +903,7 @@
 
 
 <!-- второй экран: ива, рыцарь и корни -->
-<div class="screen" id="scene">
+<div class="screen" id="scene" role="img" aria-label="Анимированная сцена с ивой, рыцарем и корнями: веб-графика на сайте студии разработки Serious Company">
   <div id="cam">
     <canvas id="sky"></canvas>
     <canvas id="c"></canvas>
@@ -898,6 +915,9 @@
 <button class="go" id="go-back" type="button" aria-label="Назад, к глазу"><svg viewBox="0 0 16 32" aria-hidden="true"><path d="M12 4L3 16l9 12"/></svg></button>
 
 <!-- меню в левом верхнем углу: кнопки друг под другом, размер задаёт класс l1/l2 -->
+<div class="brand-mark brand-halo" aria-hidden="true">Serious Company</div>
+<div class="brand-mark" itemscope itemtype="https://schema.org/ProfessionalService" itemid="https://serious-company.site/#organization"><span itemprop="name">Serious Company</span><meta itemprop="alternateName" content="DPG"><link itemprop="url" href="https://serious-company.site/"></div>
+
 <nav class="edges" aria-label="Навигация">
   <a class="edge l1" href="#projects">Проекты</a>
   <a class="edge l2" href="#contacts">Контакты</a>
@@ -967,9 +987,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         </button>
       </div>
-      <p class="project-text">Телеграм бот с элементами аукциона и азарта на тематику НФТ, полностью работающая админка, есть оплаты, возвраты, полный контроль над приложением и над его пользователями, все можно проверить в ручную. так же есть реферальная программа.</p>
+      <p class="project-text">Телеграм бот с элементами аукциона и азарта на тематику НФТ, полностью работающая админка, есть оплаты, возвраты, полный контроль над приложением и над его пользователями, все можно проверить вручную. Также есть реферальная программа. Проект объединяет аукцион лотов и игровые режимы: слот-машину, рулетку с подарками и кости с выбором чисел и ставки. В приложении есть активные лоты, итоги завершённых аукционов и таблица лидеров по потраченной сумме. Для управления ботом и пользователями предусмотрена админ-панель.</p>
       <!-- ссылка на проект 1: замените адрес в href -->
-      <div class="project-actions"><a class="project-link" href="https://t.me/DPGIFTauctionbot" target="_blank" rel="noopener">Посмотреть</a></div>
+      <div class="project-actions"><a class="project-link" href="https://t.me/DPGIFTauctionbot" target="_blank" rel="noopener">Посмотреть</a> <a class="project-link" href="/telegram-casino/">Подробнее</a></div>
     </article>
 
     <!-- Проект 2 скрыт. Чтобы показать: удалите атрибут hidden у <article>. Пропорции кадра задаёт style="--ar:ширина / высота" у каждого .slide -->
@@ -993,12 +1013,25 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         </button>
       </div>
-      <p class="project-text">Telegram-бот, который превращает любой текст или ссылку в QR-код за секунды. Работает в личных чатах и в группах по команде /qr. Тексты не сохраняются: каждый запрос обрабатывается в памяти</p>
+      <p class="project-text">Telegram-бот, который превращает любой текст или ссылку в QR-код за секунды. Работает в личных чатах и в группах по команде /qr. Тексты не сохраняются: каждый запрос обрабатывается в памяти. Пользователь отправляет боту текст или ссылку и получает изображение с QR-кодом прямо в чате. Такой код можно добавить на визитку, вывеску, в документ или презентацию. В группе для этого достаточно команды /qr, переходить в отдельный диалог не нужно.</p>
       <!-- ссылка на проект 2: замените адрес в href -->
-      <div class="project-actions"><a class="project-link" href="https://t.me/qrcodegenerbot" target="_blank" rel="noopener">Посмотреть</a></div>
+      <div class="project-actions"><a class="project-link" href="https://t.me/qrcodegenerbot" target="_blank" rel="noopener">Посмотреть</a> <a class="project-link" href="/qr-generator/">Подробнее</a></div>
+    </article>
+
+    <article class="project" id="services">
+      <h2 class="project-title">Услуги Serious Company (DPG)</h2>
+      <ul class="project-text services">
+        <li>Сайты под ключ: от структуры и оформления страниц до готового сайта.</li>
+        <li>Доработка существующих сайтов: правки, новые блоки и исправление ошибок.</li>
+        <li>Telegram Mini Apps: приложения, которые открываются внутри Telegram.</li>
+        <li>Telegram-боты на заказ: команды, диалоги и функции под задачу проекта.</li>
+        <li>Презентации под ключ: структура, тексты и оформление слайдов.</li>
+      </ul>
+      <p class="project-text" lang="en">Serious Company (DPG) builds custom websites, improves existing ones, develops Telegram bots and Mini Apps, and designs presentations.</p>
     </article>
 
     <!-- Проект 3 скрыт. Чтобы показать: удалите атрибут hidden у <article> -->
+    <template><!-- чтобы показать: уберите template и hidden -->
     <article class="project" hidden>
       <h2 class="project-title">Название третьего проекта</h2>
       <div class="gallery" aria-roledescription="карусель" aria-label="Скриншоты: Название третьего проекта">
@@ -1023,6 +1056,7 @@
       <!-- ссылка на проект 3: замените адрес в href -->
       <div class="project-actions"><a class="project-link" href="https://example.com/project-3" target="_blank" rel="noopener">Посмотреть</a></div>
     </article>
+    </template>
   </div>
 </main>
 
