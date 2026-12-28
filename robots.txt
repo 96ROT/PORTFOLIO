@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://serious-company.site/sitemap.xml

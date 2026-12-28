@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор QR-кодов в Telegram | Serious Company (DPG)</title>
+<meta name="description" content="Генератор QR-кодов от Serious Company (DPG): Telegram-бот создаёт QR из текста или ссылки в личном чате и в группе по команде /qr. Тексты не сохраняются.">
+<meta name="keywords" content="Serious Company, DPG, разработка Telegram-ботов, генератор QR-кодов, QR-код в Telegram, QR из ссылки, QR из текста, бот для групп">
+<link rel="canonical" href="https://serious-company.site/qr-generator/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Serious Company">
+<meta property="og:title" content="Генератор QR-кодов в Telegram | Serious Company (DPG)">
+<meta property="og:description" content="Генератор QR-кодов от Serious Company (DPG): Telegram-бот создаёт QR из текста или ссылки в личном чате и в группе по команде /qr. Тексты не сохраняются.">
+<meta property="og:url" content="https://serious-company.site/qr-generator/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Генератор QR кодов", "url": "https://serious-company.site/qr-generator/", "description": "Генератор QR-кодов от Serious Company (DPG): Telegram-бот создаёт QR из текста или ссылки в личном чате и в группе по команде /qr. Тексты не сохраняются.", "creator": {"@type": "Organization", "name": "Serious Company", "url": "https://serious-company.site/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  /* текст для поисковиков и скринридеров: не виден на экране, но есть в разметке */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; background: #000; }
+  .eye3d { position: relative; z-index: 1; transition: opacity 0.5s ease, visibility 0s linear 0s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* на странице «Контакты» глаз ближе на 20% (1.2 = +20%) */
+  body.on-contacts .eye3d { transform: scale(1.5); }
+  /* на странице «Проекты» глаз плавно гаснет, перестаёт рисоваться, и остаётся одна пустота */
+  body.no-eye .eye3d { opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s, transform 0s linear 0.5s; }
+
+  /* ===== свет от курсора: обычное наложение (на чёрном выглядит так же, а blend-режим давал артефакты в полноэкранном режиме) ===== */
+  #cursor-light {
+    position: fixed; left: -450px; top: -450px;
+    width: 900px; height: 900px;
+    pointer-events: none; z-index: 6;
+    background: radial-gradient(circle,
+      rgba(255, 160, 140, 0.07) 0%,
+      rgba(255, 130, 115, 0.03) 22%,
+      rgba(255, 110, 100, 0.01) 45%,
+      rgba(0, 0, 0, 0) 70%);
+    opacity: 0; transition: opacity 0.6s ease;
+    will-change: transform;
+  }
+  #cursor-light.on { opacity: 1; }
+  @media (hover: none) { #cursor-light { display: none; } }
+
+  /* ===== туман: четыре больших градиента плывут на GPU (transform), без canvas ===== */
+  .fog { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .fog i {
+    position: absolute; width: 80vmax; height: 80vmax;
+    /* closest-side: градиент полностью гаснет до края блока, поэтому жёсткой границы («чёрного круга») нет */
+    background: radial-gradient(closest-side, rgba(4, 2, 3, 0.34), rgba(4, 2, 3, 0.12) 55%, rgba(4, 2, 3, 0));
+    animation: drift 46s ease-in-out infinite alternate; will-change: transform;
+  }
+  .fog i:nth-child(1) { left: -30vmax; top: -30vmax; --dx: 40vmax; --dy: 25vmax; }
+  .fog i:nth-child(2) { right: -35vmax; top: 10vmax; --dx: -35vmax; --dy: 20vmax; animation-duration: 58s; }
+  .fog i:nth-child(3) { left: 5vmax; bottom: -40vmax; --dx: 30vmax; --dy: -25vmax; animation-duration: 52s; }
+  .fog i:nth-child(4) { right: 10vmax; bottom: -30vmax; --dx: -25vmax; --dy: -30vmax; animation-duration: 64s; }
+  @keyframes drift { to { transform: translate3d(var(--dx), var(--dy), 0); } }
+  body.on-tree .fog i { animation-play-state: paused; }  /* первый экран уехал: туман не двигаем */
+  @media (prefers-reduced-motion: reduce) { .fog i { animation: none; } }
+
+  /* ===== меню ===== */
+  .edges {
+    position: fixed; z-index: 5; top: 28px; left: 32px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  }
+  .edge {
+    font: 500 var(--fs, 14px)/1 Georgia, 'Times New Roman', serif;
+    letter-spacing: 0.28em; text-transform: uppercase; text-decoration: none;
+    padding: 10px 4px;
+    color: #ae8078;
+    text-shadow: 0 0 14px rgba(255, 150, 130, 0.25);
+    /* --lit (0..1) ставит скрипт по близости курсора, --base — минимальная видимость.
+       Плавность даёт transition на opacity: меняется только прозрачность, без перерисовки текста и перекладки */
+    --lit: 0; --base: 0;
+    opacity: max(var(--lit), var(--base));
+    transition: opacity 0.45s ease-out, transform 0.4s ease, color 0.3s ease;
+  }
+  /* размеры пунктов: «Проекты» крупнее «Контактов» */
+  .edge.l1 { --fs: 22px; }
+  .edge.l2 { --fs: 14px; }
+  /* когда открыта страница, остальные кнопки остаются видимыми; на сенсорных экранах (нет курсора) тоже */
+  body.has-page .edge { --base: 0.55; }
+  @media (hover: none) { .edge { --base: 0.6; } }
+  .edge:hover, .edge:focus-visible, .edge[aria-current="page"] {
+    opacity: 1; color: #d8b2a9; transform: translateX(5px); outline: none;
+  }
+
+  .page {
+    position: fixed; inset: 0; z-index: 3;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 130px 32px 64px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #b89a93;
+    font: 400 17px/1.7 Georgia, 'Times New Roman', serif;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+  }
+  .page { scrollbar-width: none; }
+  .page::-webkit-scrollbar { display: none; }
+  .page.open { opacity: 1; visibility: visible; transition: opacity 0.5s ease; }
+  /* экран с глазом: «Проекты» просто плавно гаснут, visibility выключается после затухания */
+  #p-projects { transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+  #p-projects.open { transition: opacity 0.5s ease; }
+  .page-in { max-width: 720px; margin: 0 auto; }
+  .page a { color: #d8b2a9; text-decoration: none; border-bottom: 1px solid rgba(216, 178, 169, 0.25); transition: border-color 0.3s, color 0.3s; }
+  .page a:hover, .page a:focus-visible { color: #f0d2c9; border-color: rgba(240, 210, 201, 0.7); outline: none; }
+
+  /* ===== контакты ===== */
+  #p-contacts {
+    /* ГОТОВАЯ НАСТРОЙКА ЦВЕТА: меняйте только эти три строки */
+    --contact-text: #ffffff5b;    /* цвет текста */
+    --contact-icon: #ffffff5b;    /* цвет значков (currentColor внутри SVG) */
+    --contact-hover: #c60505b6;   /* цвет при наведении */
+
+    --icon-size: 24px;          /* размер значков */
+  }
+  .contact-list { list-style: none; margin: 0; padding: 0; }
+  /* контакты в ряд под глазом; фон прозрачный, чтобы глаз не затемнялся */
+  #p-contacts {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 130px 24px clamp(20px, 5vh, 60px);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.753), rgba(0, 0, 0, 0.324) 30%);
+  }
+  #p-contacts .page-in { width: 100%; margin: 0 auto; }
+  .contact-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 72px; }
+  /* контакты появляются по очереди */
+  .contact-list li { opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease, transform 0.4s ease; }
+  #p-contacts.open li { opacity: 1; transform: none; transition: opacity 0.7s ease 0.2s, transform 0.7s ease 0.2s; }
+  #p-contacts.open li + li { transition-delay: 0.38s; }
+  .contact-item,
+  .page a.contact-item {
+    display: inline-flex; align-items: center; gap: 18px;
+    position: relative; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 600 1.05rem/1.2 "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0.06em; text-decoration: none;
+    color: var(--contact-text);
+    transition: color 0.3s;
+  }
+  .contact-icon { flex: none; display: grid; color: var(--contact-icon); transition: color 0.3s; }
+  /* fill здесь не задаётся: каждый SVG сам решает, где контур, а где заливка */
+  .contact-icon svg { width: var(--icon-size); height: var(--icon-size); }
+  .contact-item:hover, .contact-item:hover .contact-icon,
+  .contact-item:focus-visible, .contact-item:focus-visible .contact-icon,
+  .page a.contact-item:hover, .page a.contact-item:focus-visible { color: var(--contact-hover); }
+  .contact-item:focus-visible { outline: 1px solid var(--contact-hover); outline-offset: 6px; }
+  .contact-icon, .contact-value { transition: color 0.3s, opacity 0.25s; }
+  /* «Скопировано» появляется на месте адреса, строка не сдвигается */
+  .copy-note {
+    position: absolute; left: calc(var(--icon-size) + 18px); top: 50%; transform: translateY(-50%);
+    white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  }
+  .copy-note.show { opacity: 1; }
+  .contact-item.copied .contact-value { opacity: 0; }
+
+  @media (max-width: 600px) { .page { padding: 160px 22px 48px; } }
+
+  /* ===== проекты: карусель скриншотов (всё внутри #p-projects) ===== */
+  #p-projects {
+    --pj-rule: rgba(190, 160, 160, 0.13);
+    --pj-label: #8c7e80;
+    --pj-title: #e4dbd8;
+    --pj-text: #a99d9c;
+    --pj-control: #d8c8c4;
+    --pj-dim: rgba(216, 200, 196, 0.3);
+    --pj-frame: #120e0f;
+    --pj-bg: #070506;
+    --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --arrow: 2.5rem;
+    --gap: 1rem;
+    --side: calc(var(--arrow) + var(--gap));      /* отступ заголовка и текста под ширину стрелок */
+    --maxar: 1.5;                                 /* самый широкий кадр (ширина / высота): он обязан влезать в окно целиком */
+    --h: clamp(160px, 43vh, 380px);               /* высота ленты зависит от высоты окна; ширина кадра берётся из пропорций скриншота */
+    --sp: 16px;                                   /* зазор между кадрами */
+    --top: 150px;                                 /* отступ проекта от верхней границы (под меню) */
+    --k: 1;
+    padding: 0 32px;                              /* вертикальные отступы теперь внутри каждого проекта */
+    /* листание по проектам: каждый проект занимает ровно один экран и «примагничивается» к верху */
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: contain;
+    /* фон прозрачный: видна та же чёрная пустота с красноватым свечением и туманом, что и на главной */
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--pj-text);
+    /* контент, уезжающий вверх, мягко гаснет под меню, а не налезает на него */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 130px);
+    mask-image: linear-gradient(to bottom, transparent 0, transparent 90px, #000 130px);
+  }
+  #p-projects .page-in { width: 100%; max-width: 54rem; margin: 0 auto; }
+  #p-projects .project[hidden] { display: none; }
+  /* один проект = один экран: следующий проект не виден, пока не пролистаешь */
+  #p-projects .project {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--top) 0 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* второй проект: картинки крупнее на 20% */
+  #p-projects .project.is-large { --k: 1.2; --maxar: 1.34; }
+
+  #p-projects .project-title,
+  #p-projects .project-text {
+    margin-left: var(--side);
+    margin-right: var(--side);
+  }
+  #p-projects .project-title {
+    margin-top: 0;
+    margin-bottom: 0.9rem;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    color: var(--pj-title);
+  }
+  #p-projects .project-text {
+    margin-top: 0.9rem;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* кнопка «Посмотреть» со ссылкой на проект */
+  #p-projects .project-actions { margin: 1rem var(--side) 0; }
+  #p-projects .project-link {
+    display: inline-block;
+    padding: 0.7rem 1.6rem;
+    border: 1px solid var(--pj-dim);
+    border-radius: 999px;
+    color: var(--pj-control);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: background-color 0.45s var(--ease-out), border-color 0.45s var(--ease-out), color 0.45s var(--ease-out);
+  }
+  #p-projects .project-link:hover,
+  #p-projects .project-link:focus-visible {
+    background-color: rgba(216, 200, 196, 0.12);
+    border-color: var(--pj-control);
+    color: #fff;
+  }
+
+  #p-projects .gallery {
+    display: grid;
+    grid-template-columns: var(--arrow) minmax(0, 1fr) var(--arrow);
+    column-gap: var(--gap);
+    align-items: center;
+  }
+  #p-projects .stage { grid-column: 2; min-width: 0; container-type: inline-size; }
+
+  #p-projects .viewport {
+    position: relative;
+    overflow: hidden;
+    height: min(calc(var(--h) * var(--k)), calc(100cqw / var(--maxar)));
+    contain: layout paint;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    /* соседние кадры мягко уходят в тень у краёв, а не обрезаются резкой линией */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  }
+  #p-projects .viewport.dragging { cursor: grabbing; }
+  #p-projects .track {
+    position: relative;
+    display: flex;
+    gap: var(--sp);
+    height: 100%;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  /* кадр по высоте равен ленте, а ширину задаёт --ar (пропорции файла):
+     скриншот показывается целиком, без обрезки и без пустых полей */
+  #p-projects .slide {
+    flex: 0 0 auto;
+    height: 100%;
+    aspect-ratio: var(--ar, 4 / 3);
+    border: 1px solid var(--pj-rule);
+    border-radius: 14px;
+    background: var(--pj-frame);
+    overflow: hidden;
+    opacity: 0.3;
+    transform: scale(0.94);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+  #p-projects .slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-out);
+  }
+  #p-projects .slide img.loaded { opacity: 1; }
+
+  #p-projects .strip {
+    display: flex;
+    height: 14px;
+    border: 1px solid var(--pj-rule);
+    border-top: 0;
+  }
+  #p-projects .seg {
+    flex: 1;
+    position: relative;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  #p-projects .seg + .seg { border-left: 1px solid var(--pj-rule); }
+  #p-projects .seg::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--pj-dim);
+    transition: background-color 0.7s var(--ease-out);
+  }
+  #p-projects .seg:hover::after,
+  #p-projects .seg[aria-current="true"]::after { background: var(--pj-control); }
+
+  #p-projects .arrow {
+    position: relative;
+    width: var(--arrow);
+    height: var(--arrow);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    margin-bottom: 14px;
+    background-color: rgba(216, 200, 196, 0);
+    border: 1px solid var(--pj-dim);
+    border-radius: 50%;
+    color: var(--pj-control);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color 0.45s var(--ease-out), border-color 0.45s var(--ease-out),
+                color 0.45s var(--ease-out);
+  }
+  #p-projects .arrow.prev { grid-column: 1; }
+  #p-projects .arrow.next { grid-column: 3; }
+  #p-projects .arrow svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: transform 0.45s var(--ease-out);
+  }
+  @media (hover: hover) {
+    #p-projects .arrow:hover {
+      background-color: rgba(216, 200, 196, 0.12);
+      border-color: var(--pj-control);
+      color: #fff;
+    }
+    #p-projects .arrow.prev:hover svg { transform: translateX(-3px); }
+    #p-projects .arrow.next:hover svg { transform: translateX(3px); }
+  }
+  #p-projects button:focus-visible { outline: 1px solid var(--pj-control); outline-offset: 3px; }
+
+  /* на широком мониторе меню стоит сбоку от блока, поэтому большой отступ сверху не нужен */
+  @media (min-width: 1200px) {
+    #p-projects { --top: 90px; -webkit-mask-image: none; mask-image: none; }
+  }
+
+  @media (max-width: 600px) {
+    #p-projects { --arrow: 2.5rem; --side: 0px; --sp: 12px; --h: clamp(160px, min(58vw, 40vh), 300px); --top: 170px; padding: 0 22px; }
+    #p-projects .viewport { -webkit-mask-image: none; mask-image: none; }  /* на узком экране активный кадр занимает почти всю ширину: края не гасим */
+    #p-projects .gallery { grid-template-columns: 1fr 1fr; row-gap: 1.1rem; }
+    #p-projects .stage { grid-column: 1 / -1; grid-row: 1; }
+    #p-projects .arrow { grid-row: 2; margin: 0; }
+    #p-projects .arrow.prev { grid-column: 1; justify-self: end; margin-right: 0.4rem; }
+    #p-projects .arrow.next { grid-column: 2; justify-self: start; margin-left: 0.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #p-projects .slide img,
+    #p-projects .arrow, #p-projects .arrow svg, #p-projects .seg::after { transition: none; }
+  }
+
+  /* ===== два экрана: глаз и ива ===== */
+  .screen { position: fixed; inset: 0; transition: transform 1.25s cubic-bezier(0.77, 0, 0.18, 1); }
+  #home { z-index: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
+  #home::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, #000 0%, #000 30%, rgba(12, 6, 6, 0.85) 100%); }
+  #scene { z-index: 1; transform: translateX(100%); overflow: hidden; background: #04060b; }
+  body.on-tree #home { transform: translateX(-100%); }
+  body.on-tree #scene { transform: none; }
+  /* мягкая тень на стыке: чёрный первого экрана перетекает в ночное небо без линии */
+  #scene::after { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 55%;
+    background: linear-gradient(to right, #000, rgba(0,0,0,.6) 35%, rgba(0,0,0,0));
+    pointer-events: none; transition: opacity 1.4s ease 0.5s; }
+  body.on-tree #scene::after { opacity: 0; }
+  /* камера: небо, корни и дерево опускаются вместе */
+  #cam { position: absolute; inset: 0; transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1); will-change: transform; }
+  body.deep #cam { transform: translate3d(0, -100%, 0); }
+  #dark { position: absolute; left: 0; top: 100%; width: 100%; height: 100%; background: linear-gradient(#04060a, #000 75%); }
+  #cam canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #c { touch-action: none; }
+  .note { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 14px sans-serif; color: #8a93a8; }
+
+  /* ===== еле заметные стрелки ===== */
+  .go { position: fixed; z-index: 5; top: 50%; width: 44px; height: 72px; margin-top: -36px; padding: 0;
+    display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: #d8c8c4;
+    opacity: 0.22; transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0s; -webkit-tap-highlight-color: transparent; }
+  .go svg { width: 16px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .go:hover, .go:focus-visible { opacity: 0.85; outline: none; }
+  #go-next { right: 8px; }
+  #go-next:hover { transform: translateX(3px); }
+  #go-back { left: 6px; }
+  #go-back:hover { transform: translateX(-3px); }
+  body.on-tree #go-next, body:not(.on-tree) #go-back, body.has-page .go {
+    opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+  body.on-tree .edge { color: #b4bccb; text-shadow: 0 0 14px rgba(150, 176, 224, 0.35); }
+  body.on-tree .edge:hover, body.on-tree .edge:focus-visible, body.on-tree .edge[aria-current="page"] {
+    color: #e8eae4; text-shadow: 0 0 6px rgba(232, 234, 228, 0.55), 0 0 18px rgba(150, 176, 224, 0.8); }
+  body.on-tree #cursor-light { display: none; }
+  body.on-tree #p-contacts { --contact-hover: #e8eae4; background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0) 32%); }
+  body.no-anim * , body.no-anim *::after { transition: none !important; }
+
+  /* под деревом проекты появляются только после полёта камеры */
+  /* экран с деревом: панель связана с камерой. Длительность и кривая те же, что у #cam,
+     поэтому при закрытии камера поднимается к дереву и уносит проекты вниз за край */
+  body.on-tree #p-projects {
+    transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.6s ease 1s, visibility 0s linear 1.7s;
+  }
+  body.on-tree #p-projects:not(.open) { transform: translate3d(0, 100%, 0); }
+  body.on-tree #p-projects.open { transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.9s ease 0.6s; }
+  /* полёт камеры и листание проектов намеренно идут и при «уменьшении движения» (решение владельца сайта) */
+  @media (prefers-reduced-motion: reduce) { .screen { transition-duration: 0.01s; } }
+  #p-projects .services { padding-left: 1.2em; }
+  #p-projects .project-actions .project-link { margin: 0 .4rem .5rem 0; }
+</style>
+</head>
+<body class="has-page">
+<nav class="edges" aria-label="Навигация">
+  <a class="edge l1" href="/">Serious Company</a>
+  <a class="edge l2" href="/#contacts">Контакты</a>
+</nav>
+<div id="cursor-light" aria-hidden="true"></div>
+<main class="page open" id="p-projects" data-page="projects">
+  <div class="page-in">
+    <article class="project is-large">
+      <h1 class="project-title">Генератор QR кодов</h1>
+      <div class="gallery" aria-roledescription="карусель" aria-label="Скриншоты: Генератор QR кодов">
+        <button class="arrow prev" type="button" aria-label="Предыдущий скриншот">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="stage">
+          <div class="viewport">
+            <div class="track">
+              <div class="slide"><img src="/image/QR card 1 cover.png" alt="Обложка бота-генератора QR-кодов" draggable="false" fetchpriority="low"></div>
+              <div class="slide"><img src="/image/QR card 2 how it works.png" alt="Как работает генератор QR-кодов" draggable="false" fetchpriority="low"></div>
+              <div class="slide"><img src="/image/QR card 3 privacy.png" alt="Приватность в генераторе QR-кодов" draggable="false" fetchpriority="low"></div>
+            </div>
+          </div>
+          <div class="strip"></div>
+        </div>
+        <button class="arrow next" type="button" aria-label="Следующий скриншот">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="project-text">Telegram-бот, который превращает любой текст или ссылку в QR-код за секунды. Работает в личных чатах и в группах по команде /qr. Тексты не сохраняются: каждый запрос обрабатывается в памяти. Пользователь отправляет боту текст или ссылку и получает изображение с QR-кодом прямо в чате. Такой код можно добавить на визитку, вывеску, в документ или презентацию. В группе для этого достаточно команды /qr, переходить в отдельный диалог не нужно.</p>
+      <p class="project-text">Бот рассчитан на быстрые повседневные задачи: поделиться адресом сайта, контактом или коротким сообщением. Отдельное приложение устанавливать не требуется, всё происходит в Telegram. Скриншоты выше показывают обложку проекта, порядок работы и подход к приватности.</p>
+      <p class="project-text" lang="en">A Telegram bot that turns any text or link into a QR code, in private chats and in groups via the /qr command.</p>
+      <!-- ссылка на проект 2: замените адрес в href -->
+      <div class="project-actions"><a class="project-link" href="https://t.me/qrcodegenerbot" target="_blank" rel="noopener">Посмотреть</a> <a class="project-link" href="/#projects">Все проекты</a></div>
+    </article>
+  </div>
+</main>
+<script>
+(function () {
+  var light = document.getElementById('cursor-light');
+  var edges = [].slice.call(document.querySelectorAll('.edge'));
+  var RADIUS = 280, x = 0, y = 0, queued = false;
+
+  // раз за кадр: свет под курсором, надписи проявляются по близости света.
+  // Сглаживает CSS-transition, отдельного цикла анимации нет.
+  function frame() {
+    queued = false;
+    var lit = edges.map(function (el) {                 // сначала все чтения, потом записи
+      var r = el.getBoundingClientRect();
+      var d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      var t = Math.max(0, 1 - d / RADIUS);
+      return t * t * (3 - 2 * t);
+    });
+    light.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    edges.forEach(function (el, i) { el.style.setProperty('--lit', lit[i].toFixed(3)); });
+  }
+  function off() {
+    light.classList.remove('on');
+    edges.forEach(function (el) { el.style.setProperty('--lit', 0); });
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    x = e.clientX; y = e.clientY;
+    light.classList.add('on');
+    if (!queued) { queued = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', off);
+  window.addEventListener('blur', off);
+})();
+</script>
+<script>
+(function () {
+  // карусели скриншотов на странице «Проекты»
+  var page = document.getElementById("p-projects");
+  if (!page) return;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var INTERVAL = 5500;
+  var BLUR = 1.5;  // размытие боковых кадров в пикселях (0 = выключить)
+  var SPEED = 5.5; // скорость пролистывания: больше = быстрее, меньше = плавнее
+  function isOpen() { return page.classList.contains("open"); }
+
+  // колесо и тачпад: одно движение листает на соседний проект и ставит его ровно по экрану
+  var lastWheel = 0, lastStep = 0, lastSize = 0, gliding = false;
+  // своя анимация: мягкий разгон и торможение; «примагничивание» на это время выключено, иначе оно дёргает
+  function glide(to) {
+    var from = page.scrollTop, t0 = null;
+    gliding = true;
+    page.style.scrollSnapType = "none";
+    requestAnimationFrame(function step(now) {
+      // панель закрыли на середине: прокрутку бросаем, чтобы она не перебила повторное открытие
+      if (!isOpen()) { page.style.scrollSnapType = ""; gliding = false; return; }
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / 900);
+      page.scrollTop = from + (to - from) * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
+      if (t < 1) requestAnimationFrame(step);
+      else { page.style.scrollSnapType = ""; gliding = false; }
+    });
+  }
+  page.addEventListener("wheel", function (e) {
+    var dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY);
+    if (!dir || e.ctrlKey || Math.abs(e.deltaX) > size) return;    // масштаб и листание вбок не трогаем
+    var list = Array.from(page.querySelectorAll(".project:not([hidden])"));
+    var top = page.scrollTop, h = page.clientHeight, i = 0;
+    while (i < list.length - 1 && list[i + 1].offsetTop <= top + h / 2) i++;
+    // проект выше окна: сначала он прокручивается обычным образом
+    var from = list[i].offsetTop, to = from + list[i].offsetHeight - h;
+    if (dir > 0 ? to - top > 48 : top - from > 48) return;
+    e.preventDefault();
+    if (gliding) { lastWheel = e.timeStamp; lastSize = size; return; }
+    var now = e.timeStamp;
+    var fresh = now - lastWheel > 200 || (now - lastStep > 900 && size >= 50 && size >= lastSize);  // инерция тачпада не считается
+    lastWheel = now; lastSize = size;
+    var next = list[i + dir];
+    if (!fresh || !next) return;
+    lastStep = now;
+    glide(next.offsetTop);
+  }, { passive: false });
+
+  // клавиши листают той же плавной прокруткой, что и колесо
+  window.addEventListener("keydown", function (e) {
+    var dir = { PageDown: 1, ArrowDown: 1, PageUp: -1, ArrowUp: -1 }[e.key];
+    if (!dir || !isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+    var list = Array.from(page.querySelectorAll(".project:not([hidden])"));
+    var top = page.scrollTop, h = page.clientHeight, i = 0;
+    while (i < list.length - 1 && list[i + 1].offsetTop <= top + h / 2) i++;
+    var from = list[i].offsetTop, to = from + list[i].offsetHeight - h;
+    if (dir > 0 ? to - top > 48 : top - from > 48) return;   // высокий проект: обычная прокрутка
+    e.preventDefault();
+    if (!gliding && list[i + dir]) glide(list[i + dir].offsetTop);
+  });
+
+  page.querySelectorAll(".gallery").forEach(function (gallery) {
+    var track = gallery.querySelector(".track");
+    var viewport = gallery.querySelector(".viewport");
+    var strip = gallery.querySelector(".strip");
+    var prevBtn = gallery.querySelector(".prev");
+    var nextBtn = gallery.querySelector(".next");
+    var project = gallery.closest(".project");
+
+    var originals = Array.from(track.children);
+    var total = originals.length;
+
+    // Три набора кадров: [копии][оригиналы][копии]. В обе стороны всегда есть
+    // реальный сосед, а после проезда лента незаметно возвращается в средний набор.
+    function copies() {
+      var frag = document.createDocumentFragment();
+      originals.forEach(function (s) {
+        var c = s.cloneNode(true);
+        c.setAttribute("aria-hidden", "true");
+        frag.appendChild(c);
+      });
+      return frag;
+    }
+    track.insertBefore(copies(), originals[0]);
+    track.appendChild(copies());
+    var slides = Array.from(track.children);
+
+    var pos = 0;        // где лента сейчас (дробное число: 1.5 = между 2-м и 3-м кадром)
+    var target = 0;     // куда она едет
+    var vel = 0;        // скорость, сохраняется при повторных кликах
+    var raf = 0, last = 0;
+    var centers = [], half = 0;
+    var timer = null;
+    var paused = false;
+
+    function mod(n) { return ((n % total) + total) % total; }
+
+    var segs = originals.map(function (_, i) {
+      var b = document.createElement("button");
+      b.className = "seg";
+      b.type = "button";
+      b.setAttribute("aria-label", "Скриншот " + (i + 1));
+      b.addEventListener("click", function () { show(i); restart(); });
+      strip.appendChild(b);
+      return b;
+    });
+
+    // Размеры читаются только при изменении окна, а не на каждом кадре анимации
+    function measure() {
+      half = viewport.clientWidth / 2;
+      centers = slides.map(function (s) { return s.offsetLeft + s.offsetWidth / 2; });
+    }
+
+    // Рисует ленту в положении pos. Все три набора кадров одинаковые,
+    // поэтому переход с последнего кадра на первый незаметен.
+    function render() {
+      var p = mod(pos), i = Math.floor(p), t = p - i;
+      var from = centers[total + i], to = centers[total + i + 1];
+      track.style.transform = "translate3d(" + (half - (from + (to - from) * t)) + "px, 0, 0)";
+      slides.forEach(function (s, k) {
+        var d = mod(k - p);
+        var near = Math.max(0, 1 - Math.min(d, total - d)); // 1 = кадр в центре
+        s.style.opacity = 0.3 + 0.7 * near;
+        s.style.transform = "scale(" + (0.94 + 0.06 * near) + ")";
+        var blur = (BLUR * (1 - near)).toFixed(2);
+        s.style.filter = blur > 0 ? "blur(" + blur + "px)" : "none";
+      });
+    }
+
+    function mark() {
+      segs.forEach(function (s, k) {
+        s.setAttribute("aria-current", k === mod(target) ? "true" : "false");
+      });
+    }
+
+    // Пружина без отскока: мягко разгоняется и тормозит, при новом клике не останавливается
+    function tick(now) {
+      var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      last = now;
+      var x = pos - target;
+      var c = vel + SPEED * x;
+      var e = Math.exp(-SPEED * dt);
+      pos = target + (x + c * dt) * e;
+      vel = (vel - SPEED * c * dt) * e;
+      if (Math.abs(pos - target) < 0.001 && Math.abs(vel) < 0.01) {
+        pos = target = mod(target);
+        vel = 0;
+        raf = 0;
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
+      render();
+    }
+
+    function goTo(p) {
+      target = p;
+      mark();
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }
+
+    function go(delta) { goTo(target + delta); }
+
+    // клик по полоске: едем к нужному кадру кратчайшим путём
+    function show(i) {
+      var d = mod(i - target);
+      if (d > total / 2) d -= total;
+      go(d);
+    }
+
+    function start() {
+      if (reduceMotion || paused) return;
+      stop();
+      timer = setInterval(function () {
+        if (!project.hidden && isOpen()) go(1);
+      }, INTERVAL);
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    function restart() { start(); }
+
+    nextBtn.addEventListener("click", function () { go(1); restart(); });
+    prevBtn.addEventListener("click", function () { go(-1); restart(); });
+
+    // Перетаскивание мышью или пальцем
+    var drag = null;
+    viewport.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      vel = 0;
+      stop();
+      drag = { id: e.pointerId, x: e.clientX, t: e.timeStamp, from: Math.round(pos) };
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add("dragging");
+    });
+    viewport.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var i = Math.floor(mod(pos));
+      var step = centers[total + i + 1] - centers[total + i];
+      var moved = (drag.x - e.clientX) / step;
+      var dt = Math.max(8, e.timeStamp - drag.t) / 1000;
+      pos += moved;
+      vel = moved / dt;
+      drag.x = e.clientX;
+      drag.t = e.timeStamp;
+      render();
+    });
+    function release(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (e.timeStamp - drag.t > 100) vel = 0;          // задержали перед отпусканием: без инерции
+      vel = Math.max(-6, Math.min(6, vel));
+      var next = Math.round(pos + vel * 0.18);
+      // короткий взмах всегда листает хотя бы на один кадр
+      if (next === drag.from && Math.abs(pos - drag.from) > 0.12) next += pos > drag.from ? 1 : -1;
+      drag = null;
+      viewport.classList.remove("dragging");
+      goTo(next);
+      restart();
+    }
+    viewport.addEventListener("pointerup", release);
+    viewport.addEventListener("pointercancel", release);
+
+    // Автопрокрутка стоит, пока над проектом мышь или внутри него фокус с клавиатуры
+    var hovered = false, focused = false;
+    function sync() {
+      paused = hovered || focused;
+      if (paused) stop(); else start();
+    }
+    project.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse") return;
+      hovered = true; sync();
+    });
+    project.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "mouse") return;
+      hovered = false; sync();
+    });
+    project.addEventListener("focusin", function (e) {
+      focused = e.target.matches(":focus-visible"); sync();
+    });
+    project.addEventListener("focusout", function () { focused = false; sync(); });
+
+    // Картинки проявляются после загрузки, а не выскакивают
+    gallery.querySelectorAll("img").forEach(function (img) {
+      img.decoding = "async";
+      var reveal = function () { img.classList.add("loaded"); };
+      var ready = function () {
+        if (img.decode) img.decode().then(reveal, reveal);
+        else reveal();
+      };
+      if (img.complete && img.naturalWidth) ready();
+      else img.addEventListener("load", ready, { once: true });
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else if (!paused) start();
+    });
+
+    // Размер окна изменился (или проект показали, убрав hidden): пересчитать позицию
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        if (viewport.clientWidth) { measure(); render(); }
+      }).observe(viewport);
+    }
+
+    measure();
+    render();
+    mark();
+    start();
+  });
+})();
+</script>
+</body>
+</html>
